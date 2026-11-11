@@ -1,0 +1,16 @@
+dist/
+artifacts/
+node_modules/
+__pycache__/
+*.pyc
+.env*
+!example.env
+backups/
+*.ini
+*.rom
+*.u
+*.log
+*.zip
+*.tar*
+playwright-report/
+test-results/

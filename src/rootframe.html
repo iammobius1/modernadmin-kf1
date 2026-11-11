@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- ModernAdmin KF1 | GPL-3.0-only | See source distribution for license. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>ModernAdmin / Killing Floor</title>
+  <style>/* MODERNADMIN_STYLE */</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">M</span> ModernAdmin <span class="edition">KF1</span></a>
+    <span class="status" id="connection" role="status">Connecting</span>
+  </header>
+  <div class="layout">
+    <aside>
+      <p class="eyebrow">INSTANCE ADMINISTRATION</p>
+      <nav aria-label="Administration">
+        <a class="active" href="#overview">Overview <span aria-hidden="true">01</span></a>
+        <a href="#map-controls">Change map <span aria-hidden="true">02</span></a>
+        <a href="#zed-controls">Zed appearance <span aria-hidden="true">03</span></a>
+      </nav>
+      <div class="stock-links">
+        <p class="eyebrow">ORIGINAL ADMIN PAGES</p>
+        <a data-route="current_players" href="current_players">Players &amp; moderation &#8599;</a>
+        <a data-route="current_console" href="current_console">Console &amp; chat &#8599;</a>
+        <a data-route="defaultsframe" href="defaultsframe">Game configuration &#8599;</a>
+        <a data-route="adminsframe" href="adminsframe">Administrator accounts &#8599;</a>
+        <a data-route="currentframe" href="currentframe">Original current-game pages &#8599;</a>
+      </div>
+      <p class="sidebar-note">One instance. Served by the game.<br>Development preview 0.1</p>
+    </aside>
+    <main id="overview">
+      <div class="page-heading">
+        <div><p class="eyebrow">KILLING FLOOR / LIVE SESSION</p><h1>At your command.</h1><p class="muted">Maps, players and the next wave of trouble.</p></div>
+        <button id="refresh" class="secondary" type="button">Refresh session</button>
+      </div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section class="metrics" aria-label="Session summary">
+        <article><p class="eyebrow">CURRENT MAP</p><h2 id="current-map">Unknown</h2><p id="game-type" class="muted">Waiting for server</p></article>
+        <article><p class="eyebrow">PLAYERS IN SCOREBOARD</p><h2 id="player-count">Unknown</h2><p class="muted">Not a slot or spectator count</p></article>
+        <article><p class="eyebrow">LAST REFRESH</p><h2 id="updated">Not yet</h2><p class="muted">Refreshes only when requested</p></article>
+      </section>
+      <div class="control-grid">
+        <section id="map-controls" class="panel">
+          <div class="panel-heading"><span class="number">01</span><h2>Change the scenery</h2></div>
+          <p class="muted">Switching maps ends the current match for everyone.</p>
+          <form id="map-form">
+            <label for="map-search">Find a map</label>
+            <input id="map-search" type="search" placeholder="Search installed map rotation" autocomplete="off">
+            <label for="map-select">Destination</label>
+            <select id="map-select" disabled><option>Loading maps</option></select>
+            <p class="field-note">Uses the server's available map list and preserves its current game type and mutators.</p>
+            <button id="change-map" type="submit" disabled>Change map</button>
+          </form>
+        </section>
+        <section id="zed-controls" class="panel">
+          <div class="panel-heading"><span class="number">02</span><h2>Dress for the occasion</h2></div>
+          <p class="muted">Choose a seasonal theme for the next map. The current match keeps its existing zeds.</p>
+          <dl class="theme-state"><div><dt>Active collection</dt><dd id="active-theme">Not checked</dd></div><div><dt>Next-map setting</dt><dd id="next-theme">Not checked</dd></div></dl>
+          <form id="theme-form">
+            <label for="theme-select">Next-map appearance</label>
+            <select id="theme-select">
+              <option value="ET_None">Regular</option>
+              <option value="ET_SummerSideshow">Summer sideshow</option>
+              <option value="ET_HillbillyHorror">Halloween</option>
+              <option value="ET_TwistedChristmas">Christmas</option>
+            </select>
+            <div class="actions"><button id="save-theme" type="submit" disabled>Save for next map</button><button id="read-theme" type="button" class="secondary" disabled>Read settings</button></div>
+            <p class="field-note">Requires console and game-setting privileges. Saving does not change maps or restart the server.</p>
+          </form>
+        </section>
+      </div>
+      <section class="panel scoreboard" aria-labelledby="scoreboard-heading">
+        <div class="panel-heading"><span class="number">03</span><h2 id="scoreboard-heading">On the ground</h2></div>
+        <div class="table-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col">Kills</th><th scope="col">Deaths</th><th scope="col">Suicides</th></tr></thead><tbody id="players"><tr><td colspan="4">Waiting for server.</td></tr></tbody></table></div>
+      </section>
+      <footer>ModernAdmin KF1 &middot; GPL-3.0-only <span>Early development &middot; live installation validation pending</span></footer>
+    </main>
+  </div>
+  <dialog id="confirmation">
+    <form method="dialog">
+      <p class="eyebrow">CHANGE MAP</p><h2>End this match?</h2>
+      <p id="confirmation-text"></p>
+      <div class="actions"><button value="cancel" class="secondary">Keep playing</button><button value="confirm" id="confirm-map">Change map now</button></div>
+    </form>
+  </dialog>
+  <noscript><p class="notice">ModernAdmin needs JavaScript. <a href="currentframe">Open the original administration pages.</a></p></noscript>
+  <script>/* MODERNADMIN_SCRIPT */</script>
+</body>
+</html>

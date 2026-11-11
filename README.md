@@ -1,100 +1,94 @@
 # ModernAdmin KF1
 
-A modern, per-instance WebAdmin interface for **Killing Floor 1**, served directly by the game.
+A modern WebAdmin interface for **Killing Floor 1**, served directly by your game server.
+Manage a single KF installation through its existing WebAdmin address and administrator login.
+No additional web service, game package, mutator, or client download is required.
 
-**Status: early development.** The first milestone replaces the landing page with map controls,
-a player scoreboard and seasonal zed controls. Other administration features still link to the
-original pages. It is not yet a complete replacement or a production-tested release.
+![ModernAdmin overview with map controls, seasonal zeds and a player scoreboard](docs/screenshots/overview.png)
 
-ModernAdmin uses KF1's existing authenticated WebAdmin handlers. It installs one original HTML
-template containing its CSS and JavaScript. There is no separate application server, runtime
-Node dependency, CDN, game-package modification, mutator or client download.
+## Features
 
-## Features in this milestone
+- **Live session:** map and game-type controls, scoreboard, players, kicking/banning, bots and mutators.
+- **Configuration:** map rotations, every settings category exposed by the server, IP/ID access
+  policies, voting configurations and level restarts.
+- **Administration:** accounts, groups, memberships and privileges when the server exposes
+  stock advanced administration. ModernAdmin does not change the access-control mode.
+- **Console and chat:** recent server output, announcements and explicit console commands.
+- **Seasonal zeds:** select regular, Summer, Halloween or Christmas appearances for the next map;
+  see the configured theme separately from the active collection.
+- **Optional background refresh:** update session values without reloading the page. Polling
+  pauses for edits, hidden tabs and confirmation dialogs, and backs off after failures.
+- **Optional local history:** map and scoreboard-count samples, with a chart, a 300-sample /
+  seven-day limit, and a clear button. Passwords, player identities, chat, commands and form
+  values are never stored by this feature.
+- **Firefox and Chromium:** both are included in the headless test matrix on Windows and Linux CI.
+  Chrome uses the Chromium engine; Edge is a secondary compatibility target.
 
-- Responsive desktop/mobile layout with keyboard-accessible controls.
-- Current map and player scoreboard, refreshed on request.
-- Searchable map selection with explicit confirmation before ending a match.
-- Regular, Summer, Halloween and Christmas appearance controls for the **next map**.
-- Separate display of the configured next-map theme and the active monster collection.
-- Existing WebAdmin login and server-enforced administrator permissions.
-- Installer with a dry run, checksummed backups, upgrade history and restore support.
-- Conventional installations and stopped, persistent filesystem overlays.
+| Configuration | Local history |
+| --- | --- |
+| ![Configuration and dynamic settings](docs/screenshots/configuration.png) | ![Local scoreboard-count history](docs/screenshots/history.png) |
 
-Container lifecycle controls and a combined multi-server dashboard are outside this project's
-scope. Every running instance serves its own ModernAdmin page. A separate management application
-could link to these pages later.
+[Console example](docs/screenshots/console.png) · [Mobile example](docs/screenshots/mobile.png)
 
-## Whitelist and perk progression
+All examples use **synthetic data**, rendered by the included demo. No private-server screenshots,
+credentials or real player records are included.
 
-The project changes only WebAdmin presentation files and uses built-in administration actions.
-It deliberately leaves the game binaries, script packages, mutators and whitelist logic alone.
-This is intended to preserve the installation's existing whitelist/perk behavior; it is **not
-an official Tripwire approval or a guarantee about every setting exposed through WebAdmin**.
+## Install
 
-VAC status and Steam perk progression are different checks. Before a release is described as
-live-tested, verify actual perk progress persists after playing and reconnecting. The current
-ModernAdmin build has not completed that acceptance test. See [compatibility](docs/COMPATIBILITY.md).
+Download the built `rootframe.htm` from a release. Stop KF, back up
+`Web/ServerAdmin/rootframe.htm` outside the Web directory, and replace it with the downloaded
+file. Start KF and open its existing `/ServerAdmin/` address. Keep all other stock web files.
 
-## Try the local demo
+**No Node.js or Python installation is needed on the game server for this procedure.**
+The [installation guide](docs/INSTALL.md) includes Windows/Linux commands, upgrades, rollback,
+an optional checksummed installer, and private SSH access. Container overlays are covered
+separately as an advanced deployment option.
 
-Requires Python 3.10 or newer. The preview uses synthetic data and cannot connect to a game server.
+## Build and try it
+
+Install Node.js 22 or newer. From the repository root:
 
 ```sh
-python tools/build.py
-python tools/preview.py
+npm run build
+npm run preview
 ```
 
-Open <http://127.0.0.1:8765/ServerAdmin/>. Stop the demo with Ctrl+C.
-The demo's map changes and appearance selections affect only its in-memory fixture.
-
-## Install on a game server
-
-Read the complete [installation, upgrade and uninstall procedure](docs/INSTALL.md) first.
-This development milestone is for evaluation on an approved test instance, with a backup.
-
-For a conventional Linux installation, with the affected game already stopped:
+Open <http://127.0.0.1:8765/ServerAdmin/> for the synthetic demo. It cannot connect to a real game.
+The build produces `dist/ServerAdmin/rootframe.htm` and its SHA-256 manifest. Build and preview
+use only Node's standard library; `npm ci` is needed for browser tests, not the build.
 
 ```sh
-python3 tools/build.py
-python3 tools/install.py plan \
-  --web-root /srv/kf1/Web \
-  --backup /srv/kf1-webadmin-backups/modernadmin-first-install
-
-python3 tools/install.py install \
-  --web-root /srv/kf1/Web \
-  --backup /srv/kf1-webadmin-backups/modernadmin-first-install \
-  --server-stopped
-```
-
-Use your actual paths and run as the owner of the Web files. The installer does not connect to
-servers, stop/start anything, alter UFW, or edit `KillingFloor.ini`.
-Start the game yourself, then visit its existing `/ServerAdmin/` address.
-
-## Development and distribution
-
-```sh
-python tools/build.py
-python -m unittest discover -s tests -v
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox
 npm test
-python tools/package_release.py
+npm run screenshots
+npm run package
 ```
 
-Node and Playwright are **development-only** dependencies. The generated `dist/ServerAdmin/rootframe.htm`
-contains all runtime assets. The release archive includes the original source, GPL license,
-installer and documentation, as well as the built template. No game-owned templates are bundled.
+These commands work in Windows PowerShell and Linux shells. Packaging assembles a release
+directory with corresponding source, checksums, license, installation tooling and docs.
 
-- [Architecture and handler contract](docs/ARCHITECTURE.md)
-- [Compatibility and acceptance checklist](docs/COMPATIBILITY.md)
-- [Roadmap](docs/ROADMAP.md)
-- [GitHub publishing and release procedure](docs/RELEASING.md)
-- [Contributing](CONTRIBUTING.md)
+## Whitelist and game behavior
+
+ModernAdmin changes web presentation files and uses KF's existing handlers and permissions.
+It does not modify binaries, script packages, mutators or whitelist logic. Gameplay settings
+retain their original consequences: Custom game length disables perk progression, and mutators
+have their own eligibility rules. Stock explanatory text remains visible in the forms.
+
+See [compatibility and test evidence](docs/COMPATIBILITY.md) for the distinction between UI
+tests, VAC status and actual Steam perk progression. This is not an official whitelist certification.
+
+## Documentation
+
+- [Build tooling and dependency choices](docs/TOOLING.md)
+- [Architecture and full feature coverage](docs/ARCHITECTURE.md)
+- [Installation, updates and removal](docs/INSTALL.md)
+- [Advanced overlay deployment](docs/OVERLAYS.md)
+- [Testing and compatibility](docs/COMPATIBILITY.md)
+- [Contributing](CONTRIBUTING.md) · [Publishing releases](docs/RELEASING.md)
 
 ## License
 
-Original ModernAdmin code and documentation are licensed under **GPL-3.0-only**. See [LICENSE](LICENSE).
-Killing Floor and its original assets/code belong to their respective owners and are not relicensed
-or redistributed by this project. This is an independent community project, not affiliated with
-or endorsed by Tripwire Interactive.
+Original code and documentation are **GPL-3.0-only**; see [LICENSE](LICENSE). Killing Floor and
+its original assets/code belong to their respective owners. This independent community project
+does not redistribute game assets and is not affiliated with or endorsed by Tripwire Interactive.

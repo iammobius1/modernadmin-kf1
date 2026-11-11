@@ -17,19 +17,18 @@
     <aside>
       <p class="eyebrow">INSTANCE ADMINISTRATION</p>
       <nav aria-label="Administration">
-        <a class="active" href="#overview">Overview <span aria-hidden="true">01</span></a>
-        <a href="#map-controls">Change map <span aria-hidden="true">02</span></a>
-        <a href="#zed-controls">Zed appearance <span aria-hidden="true">03</span></a>
+        <a class="active" href="#overview" data-view="overview">Overview</a>
+        <a href="#current_game" data-view="current_game">Game &amp; map</a>
+        <a href="#current_players" data-view="current_players">Players</a>
+        <a href="#console" data-view="console">Console &amp; chat</a>
+        <a href="#current_mutators" data-view="current_mutators">Mutators</a>
+        <a href="#current_bots" data-view="current_bots">Bots</a>
+        <a href="#defaultsframe" data-view="defaultsframe">Configuration &amp; maps</a>
+        <a href="#adminsframe" data-view="adminsframe">Administrators</a>
+        <a href="#history" data-view="history">Local history</a>
       </nav>
-      <div class="stock-links">
-        <p class="eyebrow">ORIGINAL ADMIN PAGES</p>
-        <a data-route="current_players" href="current_players">Players &amp; moderation &#8599;</a>
-        <a data-route="current_console" href="current_console">Console &amp; chat &#8599;</a>
-        <a data-route="defaultsframe" href="defaultsframe">Game configuration &#8599;</a>
-        <a data-route="adminsframe" href="adminsframe">Administrator accounts &#8599;</a>
-        <a data-route="currentframe" href="currentframe">Original current-game pages &#8599;</a>
-      </div>
-      <p class="sidebar-note">One instance. Served by the game.<br>Development preview 0.1</p>
+      <div class="stock-links"><button id="restart-level" class="secondary" type="button">Restart level</button></div>
+      <p class="sidebar-note">One instance. Served by the game.<br>ModernAdmin 0.2</p>
     </aside>
     <main id="overview">
       <div class="page-heading">
@@ -37,10 +36,17 @@
         <button id="refresh" class="secondary" type="button">Refresh session</button>
       </div>
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section class="refresh-bar" aria-label="Refresh and history preferences">
+        <label for="auto-refresh">Background refresh</label>
+        <select id="auto-refresh"><option value="0">Off</option><option value="5">Every 5 seconds</option><option value="15">Every 15 seconds</option><option value="30">Every 30 seconds</option><option value="60">Every minute</option></select>
+        <label class="check-label"><input id="remember-history" type="checkbox"> Remember activity on this browser</label>
+        <span id="refresh-state" class="muted">Manual refresh</span>
+      </section>
+      <div id="overview-content">
       <section class="metrics" aria-label="Session summary">
         <article><p class="eyebrow">CURRENT MAP</p><h2 id="current-map">Unknown</h2><p id="game-type" class="muted">Waiting for server</p></article>
         <article><p class="eyebrow">PLAYERS IN SCOREBOARD</p><h2 id="player-count">Unknown</h2><p class="muted">Not a slot or spectator count</p></article>
-        <article><p class="eyebrow">LAST REFRESH</p><h2 id="updated">Not yet</h2><p class="muted">Refreshes only when requested</p></article>
+        <article><p class="eyebrow">LAST REFRESH</p><h2 id="updated">Not yet</h2><p class="muted">Latest successful session refresh</p></article>
       </section>
       <div class="control-grid">
         <section id="map-controls" class="panel">
@@ -76,7 +82,27 @@
         <div class="panel-heading"><span class="number">03</span><h2 id="scoreboard-heading">On the ground</h2></div>
         <div class="table-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col">Kills</th><th scope="col">Deaths</th><th scope="col">Suicides</th></tr></thead><tbody id="players"><tr><td colspan="4">Waiting for server.</td></tr></tbody></table></div>
       </section>
-      <footer>ModernAdmin KF1 &middot; GPL-3.0-only <span>Early development &middot; live installation validation pending</span></footer>
+      </div>
+      <section id="admin-section" class="panel" hidden>
+        <h2 id="section-title">Administration</h2>
+        <div id="section-menu" class="section-menu"></div>
+        <p id="edit-state" class="field-note" hidden>Unsaved edits. Background refresh will not replace this form.</p>
+        <div id="section-content" class="native-content"></div>
+      </section>
+      <section id="console-section" class="panel" hidden>
+        <h2>Console &amp; chat</h2><p class="muted">The server's recent output. Console commands can change game settings; review them before sending.</p>
+        <pre id="console-output" class="console-output" tabindex="0" aria-label="Recent console output"></pre>
+        <form id="console-form"><label for="console-mode">Send as</label><select id="console-mode"><option value="chat">Chat announcement</option><option value="command">Console command</option></select><label for="console-input">Message or command</label><input id="console-input" type="text" maxlength="200" autocomplete="off"><div class="actions"><button type="submit">Send</button><button type="button" id="console-refresh" class="secondary">Refresh output</button></div></form>
+        <p class="field-note">Chat, commands and console output are never saved in browser history by ModernAdmin.</p>
+      </section>
+      <section id="history-section" class="panel" hidden>
+        <h2>Activity on this browser</h2><p class="muted">Optional local samples of map and scoreboard count. This is not a server audit log. No player identities, chat, commands, passwords or form values are stored.</p>
+        <div id="history-chart" role="img" aria-label="Recent scoreboard counts"></div>
+        <p id="history-storage" class="field-note"></p>
+        <button id="clear-history" class="secondary" type="button">Clear local history</button>
+        <div class="table-scroll"><table><thead><tr><th>Time</th><th>Map</th><th>Players</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+      </section>
+      <footer>ModernAdmin KF1 &middot; GPL-3.0-only <span>Served by Killing Floor</span></footer>
     </main>
   </div>
   <dialog id="confirmation">

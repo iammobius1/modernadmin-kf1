@@ -1,55 +1,44 @@
 # GitHub and releases
 
-The repository name is `modernadmin-kf1`. Local development does not automatically create a
-GitHub repository, push commits, deploy to a game server or publish a release.
+Local development does not automatically create a GitHub repository, push commits or publish
+a release. GitHub hosts source and downloads; GitHub Pages is not the live administration UI.
 
 ## First publication
 
-1. Review the staged/tracked files. Only original project code, docs, tests and GPL license
-   belong in this repository. Do not add the external migration workspace or stock game files.
-2. Create an **empty public** `modernadmin-kf1` repository in the intended GitHub account.
-   Do not initialize it with another README/license if pushing this existing local repository.
-3. Commit the reviewed source if not already committed, then connect and push:
-
-   ```sh
-   git remote add origin https://github.com/YOUR_ACCOUNT/modernadmin-kf1.git
-   git push -u origin main
-   ```
-
-4. Enable private vulnerability reporting. Review the repository description, topics and issue
-   settings. State clearly that this is KF1 and an early development project.
-
-With an authenticated GitHub CLI, repository creation can instead be done with:
+Review the repository for private data, then create an empty public `modernadmin-kf1` repository
+in the intended account. Connect and push the reviewed local history:
 
 ```sh
-gh repo create YOUR_ACCOUNT/modernadmin-kf1 --public --source=. --remote=origin --push
+git remote add origin https://github.com/YOUR_ACCOUNT/modernadmin-kf1.git
+git push -u origin main
 ```
 
-Those commands publish code. Run them only after reviewing the intended account, visibility and
-contents. GitHub hosts the source and release downloads; GitHub Pages is not the live game UI.
+Enable private vulnerability reporting and check the Windows/Linux CI results before publishing
+release artifacts. The community repository must exclude the separate migration workspace,
+stock game files, real settings and credentials.
 
 ## Prepare a release
 
-1. Finish the applicable compatibility/acceptance checks. Never promote synthetic tests into
-   claims of live KF support.
-2. Update the version in `package.json`, its lockfile, the build manifest generator and UI label;
-   record changes and known limitations in `CHANGELOG.md`.
-3. Run CI-equivalent tests on clean checkouts and build the archive:
+1. Update `package.json`, regenerate its lockfile with `npm install --package-lock-only`, and
+   update the UI label and changelog. The build reads its version from package.json.
+2. Record applicable compatibility/acceptance results. Fixture success is not live certification.
+3. Run the clean-checkout workflow:
 
    ```sh
-   python tools/build.py
-   python -m unittest discover -s tests -v
    npm ci
-   npx playwright install chromium
+   npx playwright install chromium firefox
    npm test
-   python tools/package_release.py
+   npm run screenshots
+   npm run package
    ```
 
-4. Inspect the ZIP and its SHA-256 file in `artifacts/`. It must contain the built UI, matching
-   source, GPL license, documentation, installer and local test tooling, with no game assets or
-   private files. The package script uses a fixed allowlist, not the whole workspace.
-5. Commit and tag the reviewed version. Create a GitHub prerelease for unproven builds; upload
-   the source-inclusive ZIP and checksum and list the exact tested game builds/platforms.
+4. Review `artifacts/modernadmin-kf1-VERSION/`. It contains the built template, matching source,
+   license, documentation, test/install tools and SHA256SUMS. The packager uses a file allowlist
+   and refuses an existing output directory. Move a previous artifact aside before rebuilding
+   the same version; do not merge old and new release contents.
+5. Archive that complete directory with a normal ZIP utility or use the CI artifact download.
+   No archive-library dependency is needed. Verify SHA256SUMS after extraction.
+6. Commit/tag the reviewed version and publish a preview release with precise tested-platform
+   notes. Include corresponding source alongside the generated template.
 
-Distribution includes corresponding source for the generated inline bundle. Do not publish
-only the generated template while omitting the source and build instructions.
+The workflow assembles a source-inclusive artifact; it does not deploy or publish releases.

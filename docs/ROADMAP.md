@@ -1,33 +1,28 @@
 # Roadmap
 
-## Foundation (implemented locally)
+## Implemented
 
-- Single-file template served by the existing game WebAdmin.
-- Map selection, scoreboard, seasonal theme controls and original-page fallback links.
-- Synthetic demo, browser tests, installer with backup/restore, source-inclusive packaging.
+- Per-instance UI served directly through KF1's existing UWeb engine.
+- Overview, seasonal settings, console/chat and all stock administration feature groups.
+- Sanitized dynamic stock forms and menu discovery.
+- Optional background refresh and bounded opt-in browser history.
+- Node-only tooling, standard-install documentation and optional offline-overlay support.
+- Firefox/Chromium fixtures, installer safety tests, synthetic GitHub screenshots.
+- Private live deployment and reversible Christmas/regular map-change validation.
 
-## First live validation (pending authorization)
+## Further acceptance
 
-- UWeb template size/cache behavior and endpoint compatibility on an actual KF instance.
-- Real permission boundaries, seasonal readback, persistence and concurrent admin behavior.
-- Perk progression acceptance and actual overlay install/restore.
+- Advanced account and group actions on a server with that access-control mode enabled.
+- Restricted accounts, concurrent administrators and stronger console result correlation.
+- Real Steam client perk progression.
+- Conventional Windows/Linux game-server install/upgrade/restore acceptance.
+- Localized or modified WebAdmin templates and branded-browser checks.
 
-## Complete the user-facing replacement
+## Community distribution
 
-- Players, kick/ban administration and chat using existing handlers.
-- Map rotation and curated game configuration, with explanations of immediate versus
-  next-map versus restart-required changes.
-- Administrator account/privilege pages without storing credentials in browser storage.
-- Accessible navigation, localized-template adapters and clear recovery/error states.
+- Publish the reviewed Git repository and run the Windows/Linux CI matrix.
+- Tag a preview with source-inclusive artifacts and precise compatibility notes.
+- Gather installation and accessibility feedback before broad compatibility claims.
 
-Each feature needs handler research, safe synthetic fixtures and live acceptance evidence.
-The current original-page links are transitional; the long-term goal is a complete interface.
-
-## Community release
-
-- Known-compatible builds/platforms and a repeatable install/uninstall smoke test.
-- Screenshots from synthetic fixtures, reproducible source-inclusive release archive.
-- Tagged preview release, installation feedback and compatibility reports.
-
-Container control, OS monitoring, unified dashboards and standalone hosting remain outside
-this project's scope. Those belong in a separate application if desired.
+Container control, OS monitoring, unified dashboards and a separate runtime backend remain
+outside this project.

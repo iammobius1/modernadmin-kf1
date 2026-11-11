@@ -1,52 +1,64 @@
 # Compatibility and acceptance
 
-## Current evidence
+## Recorded evidence for 0.2.0-dev
 
-| Area | Status |
+| Area | Evidence |
 | --- | --- |
-| Design reference | KF1 Linux dedicated server v1.0.6.5 / Steam build 1074382; stock English WebAdmin |
-| Underlying seasonal operation | Regular -> Christmas -> regular tested across normal map changes, without process restart |
-| Existing game process/VAC during that operation | Process unchanged; A2S VAC flag remained true |
-| ModernAdmin frontend on a live KF server | **Not yet deployed or tested** |
-| Perk progression after ModernAdmin installation | **Not yet verified** |
-| Windows KF server, other builds/skins/localizations | Not yet verified |
-| Local tests | Synthetic browser fixtures and temporary-filesystem installer tests |
+| Live reference | KF1 Linux dedicated v1.0.6.5 / Steam build 1074382, stock English WebAdmin |
+| Host / deployment | Ubuntu 24.04, one private rootless Podman instance, per-instance web overlay |
+| Live browser checks | Headless Firefox and Chromium: authentication, overview, native handler forms, no JS errors |
+| Live changing actions | Firefox: save Christmas setting, normal map travel, confirm active Christmas collection, restore regular setting and original map through the stock-form adapter |
+| A2S observation | Zero players before changing actions; VAC flag true throughout the reversible test |
+| Other instances | Three other KF containers retained their IDs, start times and PIDs |
+| Stock advanced accounts | Fixture-tested; unavailable in this live server's existing access-control configuration |
+| Windows local tests | 15 installer tests passed, 2 Unix tests skipped; 90 browser checks passed (45 per engine) |
+| Linux local checks | All 17 installer tests passed under Ubuntu WSL, including Unix ownership/mode and symlinks; build hash matched Windows |
+| Windows/Linux CI | Both platforms configured for unit tests and Firefox/Chromium; remote CI execution still pending |
+| Branded Chrome/Edge | Chromium engine coverage; not a claim of testing every branded release |
+| Steam perk progression | Not yet verified after UI installation |
+| Windows game server / other skins or localizations | Not yet verified |
 
-The earlier seasonal test verifies the underlying operation, not this new frontend. VAC being
-enabled does not prove perk progression or whitelist eligibility. No Tripwire certification is
-claimed. Existing server modifications are outside this UI's compatibility claim.
+Live UI checks occurred on 2026-11-10 local time (2026-11-11 UTC). They exercised the built
+template through the real UWeb server, including its size/cache behavior and exact form encoding.
+The test restored the original regular-zed setting and map. No other instance was deployed or
+restarted. Server credentials and live captures are excluded from this repository.
 
-## Before the first live trial
+The WSL smoke test used its existing Node 18 installation; Node 22+ remains the documented
+development baseline and CI version. Browser tests ran on Windows; Linux browser CI is pending.
+The two screenshot-generation cases are deliberately skipped by the normal test command and
+run separately with `npm run screenshots`.
 
-- Obtain explicit authorization and choose an empty test instance/maintenance window.
-- Record the game build, WebAdmin handler/skin, map, theme and running state without publishing
-  secrets or private player data.
-- Back up the UI and independently preserve any game settings that the trial will change.
-- Plan the UI restore and the separate restoration of test settings.
-- Install with the game stopped; do not edit a mounted overlay's lower or upper paths.
+VAC being enabled does not prove perk progression or whitelist eligibility. No Tripwire
+certification is claimed. Existing server modifications are outside this UI's compatibility claim.
 
-## Live acceptance checks
+## Automated coverage
 
-1. Existing admin authentication works; unauthenticated access remains denied.
-2. The root page serves correctly through the actual UWeb engine and its template cache.
-   Validate its bundled size/inline script, not just the local HTTP demo.
-3. Map and player data match the original WebAdmin. No console commands execute merely from
-   opening or refreshing the landing page.
-4. An account without the required permissions cannot execute restricted operations. Unknown
-   pages or parsers fail visibly without falsely reporting success.
-5. Read the current theme and active collection. Select Christmas and verify the running
-   match remains unchanged. Change maps normally and verify the active collection and client
-   visuals. Restore the previous setting/map. Separately test Summer and Halloween.
-6. Cancel a map-change dialog and verify no travel occurs. Confirm a change on an empty
-   instance and verify map load. Check timeout/reconnect behavior without duplicate travel.
-7. Verify two concurrent administrator sessions and the limitations of shared console output.
-8. With a real Steam client, record an eligible perk statistic, earn progress in a normal
-   match, then reconnect/relaunch and confirm it persists. Check the server browser's perk
-   eligibility separately from the A2S VAC flag.
-9. Test install -> upgrade -> restore on the actual filesystem/overlay arrangement. Confirm
-   only intended UI files change and original permissions remain suitable for the game user.
-10. Confirm no external assets/telemetry are requested by the UI and no credentials are stored
-    in local/session storage or emitted into a release artifact.
+Installer tests cover plan-without-write, install/restore, upgrades, backup corruption, foreign
+or edited targets, path boundaries, symlinks, ownership/modes and optional offline overlays.
+Unix ownership/mode tests are skipped on Windows and exercised on Linux.
 
-Record the build, platform, test date and outcomes before claiming a release supports that
-combination. Do not publish raw console logs, real configs or private administrator credentials.
+Browser tests cover all stock feature routes, actual form payloads, hidden and multi-valued
+fields, malformed table forms, password masking, cancellation, unsaved edits, reset, sanitizer
+boundaries, refresh without navigation, draft preservation, hidden/dirty pause, storage limits
+and failures, console/chat, authorization errors and failed mutations without retries.
+Screenshots are generated only by the explicit screenshot command and use synthetic fixtures.
+
+Fixture coverage establishes the adapter contract; it does not mean every destructive action
+was executed on a live server. Account/group permissions, kicking/banning real players and
+all configuration combinations require a separately authorized acceptance environment.
+
+## Further live acceptance
+
+1. Test restricted accounts, including advanced users/groups on a server that already enables
+   those handlers. Confirm forbidden actions remain forbidden.
+2. Exercise Summer/Halloween settings and actual client visuals; Christmas/regular readback
+   across normal map travel has been verified.
+3. Test concurrent administrators and shared-console ambiguity.
+4. With a real Steam client, earn an eligible perk statistic, reconnect/relaunch, and confirm
+   progress persists. Check browser eligibility separately from the A2S VAC flag.
+5. Validate install/upgrade/restore on conventional Linux and Windows game installations.
+6. Check localization and modified stock WebAdmin skins before claiming their support.
+
+Use an empty private instance and explicit owner authorization for live mutations. Back up the
+UI and relevant game settings separately, restore both after the trial, and record exact builds
+and outcomes. Never publish real configs, credentials or raw player/console captures.

@@ -7,6 +7,12 @@ Use a private network, SSH tunnel or VPN. ModernAdmin sends only same-origin req
 no external runtime resources. It does not store administrator credentials in browser storage.
 The original handler permissions remain authoritative.
 
+Optional history stores only map names, timestamps and scoreboard counts, bounded to 300
+samples and seven days. It does not store chat, commands, identities, form values or passwords.
+The form adapter reconstructs allowed inert elements and removes scripts, event attributes,
+external targets and media. Confirmations reduce accidental changes; they do not replace
+server-side authorization or provide CSRF protection for the legacy backend.
+
 UI-only changes cannot fix all stock WebAdmin limitations, including legacy authentication,
 shared console output and missing modern server-side request protections. A reverse proxy can
 add controls later if required, but it is not a dependency of this project.

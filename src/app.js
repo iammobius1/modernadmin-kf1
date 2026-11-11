@@ -45,8 +45,12 @@
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), 10000);
     try {
-      const response = await fetch(endpoint(route), {
+      const url = endpoint(route);
+      if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw new Error("Blocked request outside this WebAdmin instance.");
+      const response = await fetch(url, {
         method: form ? "POST" : "GET", body: form ? new URLSearchParams(form) : undefined,
+        // UWeb rejects the charset suffix fetch otherwise adds to URLSearchParams.
+        headers: form ? { "Content-Type": "application/x-www-form-urlencoded" } : undefined,
         credentials: "same-origin", cache: "no-store", redirect: "error", signal: abort.signal
       });
       if (!response.ok) throw new Error(`WebAdmin returned HTTP ${response.status}. Check your login and privileges.`);
@@ -98,8 +102,8 @@
     }
     $("players").replaceChildren(...rows);
   }
-  async function refresh() {
-    state.ready = false; controls(); connection("Connecting", "busy");
+  async function refresh(background = false) {
+    if (!background) { state.ready = false; controls(); connection("Connecting", "busy"); }
     try {
       const doc = await request("current_game");
       const mapSelect = doc.querySelector('select[name="MapSelect"]');
@@ -115,12 +119,13 @@
       renderPlayers(doc); renderMaps();
       $("updated").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       state.ready = true; connection("Connected", "online");
+      document.dispatchEvent(new CustomEvent("modernadmin:sample", { detail: { map: current?.label || "Unknown", players: Number.isFinite(Number($("player-count").textContent)) ? Number($("player-count").textContent) : null } }));
       if (state.pendingMap && current?.value.toLowerCase() === state.pendingMap.toLowerCase()) {
         notice(`Map loaded: ${current.label}. Read settings to check the active zed collection.`); state.pendingMap = null;
       } else if (state.pendingMap) {
         notice("The requested map has not been confirmed. Wait for the transition and refresh again; check the original console if it does not load.", true);
-      } else notice("");
-    } catch (error) { connection("Unavailable", "error"); throw error; }
+      } else if (!background) notice("");
+    } catch (error) { state.ready = false; connection("Unavailable", "error"); throw error; }
   }
   async function command(text) {
     // Only callers with fixed commands / enumerated values may use this transport.
@@ -160,7 +165,7 @@
       throw error;
     }
   }
-  $("refresh").addEventListener("click", () => action(refresh));
+  $("refresh").addEventListener("click", () => action(() => refresh()));
   $("map-search").addEventListener("input", renderMaps);
   $("read-theme").addEventListener("click", () => action(readThemes));
   $("theme-form").addEventListener("submit", (event) => {
@@ -200,5 +205,6 @@
       notice("Map-change request sent. Wait for the game to load, then refresh the session. This is not yet a confirmation of successful travel.");
     });
   });
-  action(refresh);
+  window.ModernAdmin = { $, state, base, request, command, consoleText, refresh, action, notice, connection };
+  action(() => refresh());
 })();

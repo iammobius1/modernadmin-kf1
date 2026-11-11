@@ -27,8 +27,8 @@
     $("connection").textContent = message; $("connection").dataset.state = kind;
   }
   function controls() {
-    const blocked = state.busy || !state.ready;
-    $("refresh").disabled = state.busy;
+    const blocked = (state.busy && !state.background) || !state.ready;
+    $("refresh").disabled = state.busy && !state.background;
     $("map-select").disabled = blocked;
     $("game-select").disabled = blocked || !state.gameTypes?.length;
     $("change-map").disabled = blocked || !$("map-select").value;
@@ -36,12 +36,13 @@
     for (const id of ["read-theme", "include-theme", "theme-select"]) $(id).disabled = blocked || unsupported;
     if (unsupported) $("include-theme").checked = false;
   }
-  async function action(fn) {
+  async function action(fn, background = false) {
+    if (state.busy && state.background && !background) await new Promise(resolve => document.addEventListener("modernadmin:idle",resolve,{once:true}));
     if (state.busy) return;
-    state.busy = true; controls();
+    state.busy = true; state.background = background; controls();
     try { await fn(); }
     catch (error) { notice(error.message, true); }
-    finally { state.busy = false; controls(); document.dispatchEvent(new Event("modernadmin:idle")); }
+    finally { state.busy = false; state.background = false; controls(); document.dispatchEvent(new Event("modernadmin:idle")); }
   }
   async function request(route, form) {
     const abort = new AbortController();
@@ -72,8 +73,12 @@
     const previous = $("map-select").value;
     const search = $("map-search").value.toLowerCase();
     const matches = state.maps.filter((map) => map.label.toLowerCase().includes(search));
-    $("map-select").replaceChildren(...matches.map((map) => new Option(map.label, map.value)));
-    if (matches.some((map) => map.value === previous)) $("map-select").value = previous;
+    const signature = JSON.stringify(matches.map(m => [m.label,m.value]));
+    if ($("map-select").dataset.options !== signature) {
+      $("map-select").replaceChildren(...matches.map((map) => new Option(map.label, map.value)));
+      $("map-select").dataset.options = signature;
+    }
+    if (state.gameDraft && matches.some((map) => map.value === previous)) $("map-select").value = previous;
     else if(matches.some(map=>map.selected)) $("map-select").value = matches.find(map=>map.selected).value;
     controls();
   }
@@ -110,7 +115,10 @@
       td.textContent = count === 0 ? "No players in the scoreboard." : "Scoreboard unavailable for this account or template language.";
       tr.append(td); rows.push(tr);
     }
-    $("players").replaceChildren(...rows);
+    const signature = JSON.stringify(rows.map(row => row.textContent));
+    if ($("players").dataset.rows !== signature) {
+      $("players").replaceChildren(...rows); $("players").dataset.rows = signature;
+    }
   }
   async function refresh(background = false) {
     if (!background) { state.ready = false; controls(); connection("Connecting", "busy"); }
@@ -126,7 +134,12 @@
       state.gameTypes = gameSelect ? options(gameSelect) : [];
       if (!state.gameDraft) {
         state.maps = serverMaps;
-        $("game-select").replaceChildren(...state.gameTypes.map(g => new Option(g.label, g.value, g.selected, g.selected)));
+        const signature = JSON.stringify(state.gameTypes);
+        if ($("game-select").dataset.options !== signature) {
+          $("game-select").replaceChildren(...state.gameTypes.map(g => new Option(g.label, g.value, g.selected, g.selected)));
+          $("game-select").dataset.options = signature;
+        }
+        $("game-select").value = state.gameType;
       }
       const current = serverMaps.find((map) => map.selected);
       $("current-map").textContent = current?.label || "Unknown";
@@ -186,9 +199,10 @@
   $("map-search").addEventListener("input", renderMaps);
   $("read-theme").addEventListener("click", () => action(readThemes));
   for (const id of ["map-select", "include-theme", "theme-select"]) $(id).addEventListener("change", () => { state.gameDraft = true; });
-  $("game-select").addEventListener("change", () => action(async () => {
+  $("game-select").addEventListener("change", () => {
     state.gameDraft = true;
     const value = $("game-select").value;
+    action(async () => {
     state.ready = false; controls();
     // Stock SwitchGameType selects a preview configuration; it does NOT travel.
     let doc;
@@ -198,9 +212,11 @@
     if (!maps) { state.ready = false; state.gameDraft = false; throw Error("Could not load maps for this game type. Refresh before applying."); }
     state.maps = options(maps).filter(m => m.value && !/[?\r\n]/.test(m.value)); state.ready = true; renderMaps();
     notice("Game type staged. Select its map, then load the session once.");
-  }));
-  $("map-form").addEventListener("submit", (event) => {
+    });
+  });
+  $("map-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (state.busy && state.background) await new Promise(resolve => document.addEventListener("modernadmin:idle",resolve,{once:true}));
     if (!state.ready || state.busy) return;
     const map = state.maps.find((item) => item.value === $("map-select").value);
     if (!map) return;

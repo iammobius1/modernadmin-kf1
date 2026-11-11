@@ -29,7 +29,7 @@
         <a href="#appearance" data-view="appearance">Appearance</a>
       </nav>
       <div class="stock-links"><button id="restart-level" class="secondary" type="button">Restart level</button></div>
-      <p class="sidebar-note">ModernAdmin 0.3</p>
+      <p class="sidebar-note">ModernAdmin 0.4</p>
     </aside>
     <main id="overview">
       <div class="page-heading">
@@ -52,6 +52,13 @@
       <section class="panel scoreboard" aria-labelledby="scoreboard-heading">
         <h2 id="scoreboard-heading">Scoreboard</h2>
         <div class="table-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col">Kills</th><th scope="col">Deaths</th><th scope="col">Suicides</th></tr></thead><tbody id="players"><tr><td colspan="4">Waiting for server.</td></tr></tbody></table></div>
+      </section>
+      <section class="panel" aria-labelledby="diagnostic-heading">
+        <h2 id="diagnostic-heading">Match diagnostics</h2>
+        <p class="field-note">Read wave state, trader countdown, zed counters and tick rate through stock console queries. Does not change gameplay. These readings are on demand and are not added to history. The zero-based wave index can describe a prepared wave outside combat.</p>
+        <button id="read-diagnostics" type="button" class="secondary">Read diagnostics</button>
+        <p id="diagnostic-state" class="field-note" role="status">Not sampled. Read-only queries run only when requested.</p>
+        <dl id="diagnostic-values" class="diagnostic-grid"></dl>
       </section>
       </div>
       <div id="game-section" hidden>
@@ -91,8 +98,8 @@
       <section id="admin-section" class="panel" hidden>
         <h2 id="section-title">Administration</h2>
         <div id="section-menu" class="section-menu"></div>
-        <p id="edit-state" class="field-note" hidden>Unsaved edits. Background refresh will not replace this form.</p>
         <div id="section-content" class="native-content"></div>
+        <p id="edit-state" class="field-note" hidden>Unsaved edits. Background refresh will not replace this form.</p>
       </section>
       <section id="console-section" class="panel" hidden>
         <div class="console-toolbar"><label for="console-filter">Filter output</label><input id="console-filter" type="search" placeholder="Find text in recent output"><button id="console-refresh" type="button" class="secondary">Refresh output</button></div>
@@ -114,7 +121,7 @@
         </details>
       </section>
       <section id="appearance-section" class="panel" hidden>
-        <form id="appearance-form"><div class="field-grid"><label>Theme<select id="color-preset"><option value="blood">Killing Floor - black &amp; red</option><option value="light">Light</option><option value="contrast">High contrast</option><option value="custom">Custom</option></select></label><label>Background<input id="color-bg" type="color" value="#100b0d"></label><label>Foreground<input id="color-ink" type="color" value="#f4edef"></label><label>Accent<input id="color-accent" type="color" value="#ff6575"></label></div><p id="color-report" role="status"></p><button id="apply-colors" type="submit">Apply theme</button></form>
+        <form id="appearance-form"><div class="field-grid"><label>Theme<select id="color-preset"><option value="blood">Killing Floor - black &amp; red</option><option value="light">Light</option><option value="contrast">High contrast</option><option value="custom">Custom</option></select></label><label>Background<input id="color-bg" type="color" value="#100b0d"></label><label>Foreground<input id="color-ink" type="color" value="#f4edef"></label><label>Accent<input id="color-accent" type="color" value="#ef2929"></label></div><p id="color-report" role="status"></p><button id="apply-colors" type="submit">Apply theme</button></form>
         <p class="field-note">Saved on this browser. Text must meet 4.5:1 contrast; control boundaries and focus indicators meet 3:1. Invalid combinations are rejected.</p>
       </section>
       <footer>ModernAdmin KF1 &middot; GPL-3.0-only <span>Served by Killing Floor</span></footer>

@@ -168,10 +168,10 @@
 
   async function submitForm(event) {
     event.preventDefault();
+    const form = event.currentTarget, submitter = event.submitter;
+    if (state.busy && state.background) await new Promise(resolve=>document.addEventListener("modernadmin:idle",resolve,{once:true}));
     if (state.busy) return;
-    const form = event.currentTarget;
     if (form.dataset.invalid) { notice("Unsupported form target; nothing sent.", true); return; }
-    const submitter = event.submitter;
     const body = new URLSearchParams();
     for (const [name, value] of new FormData(form)) if (typeof value === "string") body.append(name, value);
     if (submitter?.name) body.append(submitter.name, submitter.value);
@@ -206,6 +206,11 @@
     }
     currentRoute = route;
     renderDocument(doc, $("section-content"), route);
+    for(const link of $("section-menu").querySelectorAll("a")) {
+      const target = new URL(link.getAttribute("href").slice(1),base), current = new URL(route,base);
+      const selected = (target.searchParams.get("Page") || target.pathname.split("/").pop()) === current.pathname.split("/").pop() && (target.searchParams.get("Filter") || "") === (current.searchParams.get("Filter") || "");
+      if(selected) link.setAttribute("aria-current","page"); else link.removeAttribute("aria-current");
+    }
   }
 
   async function navigate(next) {
@@ -243,8 +248,9 @@
     if (bottom) output.scrollTop = output.scrollHeight;
   }
   $("console-refresh").addEventListener("click", () => action(refreshConsole));
-  $("console-form").addEventListener("submit", e => {
+  $("console-form").addEventListener("submit", async e => {
     e.preventDefault();
+    if (state.busy && state.background) await new Promise(resolve=>document.addEventListener("modernadmin:idle",resolve,{once:true}));
     const text = $("console-input").value.trim();
     if (!text || state.busy) return;
     const isChat = $("console-mode").value === "chat";
@@ -261,12 +267,13 @@
 
   function schedule() {
     clearTimeout(timer);
-    $("refresh-state").textContent = !prefs.interval ? "Manual refresh" : document.hidden ? "Paused while tab is hidden" : dirty ? "Paused for unsaved edits" : `Background refresh: ${prefs.interval}s`;
+    $("refresh-state").textContent = !prefs.interval ? "Manual refresh" : document.hidden ? "Paused while tab is hidden" : dirty || (view === "current_game" && state.gameDraft) ? "Paused for unsaved edits" : `Background refresh: ${prefs.interval}s`;
     if (!prefs.interval || document.hidden) return;
     timer = setTimeout(tick, Math.min(60000, prefs.interval * 1000 * 2 ** failures));
   }
   async function tick() {
-    const editing = document.activeElement?.matches("input,select,textarea") || dirty || (view === "current_game" && state.gameDraft) || !!document.querySelector("dialog[open]");
+    const focused = document.activeElement;
+    const editing = (focused?.matches("input,select,textarea") && !focused.closest(".refresh-bar")) || dirty || (view === "current_game" && state.gameDraft) || !!document.querySelector("dialog[open]");
     if (state.busy || document.hidden || editing) { schedule(); return; }
     await action(async () => {
       try {
@@ -275,7 +282,7 @@
         if (view === "current_players" && !dirty) await displayResponse(await request("current_players"), "current_players");
         failures = 0;
       } catch (error) { failures = Math.min(4, failures + 1); throw error; }
-    });
+    }, true);
     schedule();
   }
   document.addEventListener("visibilitychange", schedule);

@@ -59,7 +59,21 @@ removes both match and count records. **Export JSON** downloads match observatio
 recorded display names; it excludes commands, chat, credentials and raw HTML. Keep or share
 exports deliberately. Removing the UI from the server does not erase browser storage.
 
-## Themes and contrast
+## Continuous server-side recording
+
+History does not inherently have to live in a browser. The current implementation does because
+this project installs only a web template: stock UWeb has no endpoint for storing arbitrary
+match records and no background job that runs this JavaScript after the browser closes.
+
+A separate collector could poll loopback WebAdmin and write SQLite or JSON on the host without
+changing game packages. It would be a background service, not necessarily another web application.
+Read-only stock queries are a plausible whitelist-compatible approach, but this is a proposed
+architecture, not a verified collector or a certification. It would need credential protection,
+retention rules, restart recovery and a way for the UI to retrieve records. Polling still misses
+events between samples; parsing existing logs may supplement it but does not guarantee every
+final score. No collector or new server service is installed by ModernAdmin.
+
+## Theme choices and contrast
 
 Appearance presets and custom colors are browser-local. Text/button checks use a minimum 4.5:1
 contrast; control boundaries and focus checks use 3:1. Values are compared before rounding, and

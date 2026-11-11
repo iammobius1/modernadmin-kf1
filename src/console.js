@@ -11,6 +11,16 @@
     ["get Engine.GameInfo GameDifficulty","Read the default game difficulty."],
     ["get Engine.GameInfo MaxPlayers","Read the default player limit."],
     ["say ","Broadcast a chat announcement. Add your message."],
+    ["pause","Toggle pause/unpause immediately using the stock WebAdmin handler. Affects everyone; this is a toggle, not an explicit desired state."],
+    ...["WaveNumber","FinalWave","MaxMonsters","bWaveInProgress","TimeToNextWave","GameDiff","bMatchHasBegun"].map(p=>["getall KFMod.KFGameReplicationInfo "+p,"Read live "+p+" from replication info. Ignore Class defaults; WaveNumber is zero-based; MaxMonsters is the HUD remaining-zed counter."]),
+    ["getall KFMod.KFGameType ZombiesKilled","Read zeds killed in the current wave; this resets when a new wave is prepared."],
+    ...["NumMonsters","TotalMaxMonsters","bTradingDoorsOpen","bNoBots","MinPlayers","NumPlayers","NumBots","GameDifficulty","KFGameLength","LobbyTimeOut","TimeBetweenWaves","bNoLateJoiners"].map(p=>["getall KFMod.KFGameType "+p,"Read active "+p+". Ignore Class defaults; this does not change the game."]),
+    ...["KFGameLength","LobbyTimeOut","TimeBetweenWaves","bNoLateJoiners"].map(p=>["get KFMod.KFGameType "+p,"Read configured class default "+p+"; it may differ from the running match."]),
+    ["get IpDrv.TcpNetDriver NetServerMaxTickRate","Read configured Internet tick limit. The native build may clamp this value; compare getmaxtickrate."],
+    ["get IpDrv.TcpNetDriver LanServerMaxTickRate","Read configured LAN tick limit."],
+    ["get IpDrv.TcpNetDriver MaxClientRate","Read configured per-client bandwidth cap."],
+    ["get IpDrv.TcpNetDriver MaxInternetClientRate","Read configured Internet client bandwidth cap."],
+    ["get Engine.GameInfo MaxSpectators","Read the default spectator-slot limit."],
     ...Object.entries({ET_None:"regular",ET_SummerSideshow:"Summer",ET_HillbillyHorror:"Halloween",ET_TwistedChristmas:"Christmas"}).map(([v,n])=>["set KFMod.KFGameType SpecialEventType "+v,"Save "+n+" zeds for the next map; does not load a map."])
   ];
   let matches=[], index=0, output="", history=[], cursor=0;
@@ -19,7 +29,7 @@
   function choose(i){const c=matches[i];if(!c)return;input.value=c[0];$("command-help").textContent=c[1];hide();input.focus();input.setSelectionRange(input.value.length,input.value.length);}
   function suggest(){
     if($("console-mode").value!=="command"){hide();return;}
-    const q=input.value.toLowerCase();matches=commands.filter(c=>c[0].toLowerCase().startsWith(q)).slice(0,8);index=0;render();
+    const q=input.value.toLowerCase();matches=commands.filter(c=>c[0].toLowerCase().startsWith(q));matches.push(...commands.filter(c=>!matches.includes(c)&&(c[0]+" "+c[1]).toLowerCase().includes(q)));matches=matches.slice(0,8);index=0;render();
   }
   function render(){
     list.replaceChildren(...matches.map((c,i)=>{const node=document.createElement("div");node.className="suggestion";node.id="suggestion-"+i;node.setAttribute("role","option");node.setAttribute("aria-selected",String(i===index));const code=document.createElement("code"),desc=document.createElement("small");code.textContent=c[0];desc.textContent=c[1];node.append(code,desc);node.addEventListener("mousedown",e=>e.preventDefault());node.addEventListener("click",()=>choose(i));return node;}));

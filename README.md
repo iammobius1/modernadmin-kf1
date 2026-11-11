@@ -10,11 +10,14 @@ No additional web service, game package, mutator, or client download is required
 
 - **Live session:** stage game type, map and optional seasonal zeds, then load once with a single
   confirmation. Overview, player moderation, bot quantity/rosters and clearly labeled mutator groups.
-- **Configuration:** map rotations, every settings category exposed by the server, IP/ID access
+- **Configuration:** labeled section tabs, map rotations with group drag/keyboard selection and
+  explained Load/Save/Use controls, every settings category exposed by the server, IP/ID access
   policies, voting configurations and level restarts.
 - **Administration:** accounts, groups, memberships and privileges when the server exposes
   stock advanced administration. ModernAdmin does not change the access-control mode.
-- **Console and chat:** filterable output, announcements, command reference and keyboard suggestions.
+- **Console and chat:** filterable output, announcements, expanded command reference and keyword suggestions.
+- **Match diagnostics:** on-demand stock read queries for wave state, trader countdown, zed counters,
+  difficulty, elapsed time and effective tick rate. No gameplay changes or custom packages.
 - **Seasonal zeds:** select regular, Summer, Halloween or Christmas appearances for the next map;
   see the configured theme separately from the active collection.
 - **Optional background refresh:** update session values without reloading the page. Polling
@@ -23,7 +26,8 @@ No additional web service, game package, mutator, or client download is required
   names, join/leave sightings, last-seen kills/deaths, score/cash and ping. Optional read-only
   console sampling adds the game clock. Export or clear records locally. Collection is bounded
   and pauses when the browser is not observing; these are not guaranteed final-match results.
-- **Appearance:** black/red, light and high-contrast presets; custom background, foreground and
+- **Appearance:** 13 presets including black/red, green, blue, white, gray, amber, teal, violet,
+  orange, paper and ice; custom background, foreground and
   accent colors with enforced text, button and focus contrast checks.
 - **Firefox and Chromium:** both are included in the headless test matrix on Windows and Linux CI.
   Chrome uses the Chromium engine; Edge is a secondary compatibility target.
@@ -36,6 +40,9 @@ No additional web service, game package, mutator, or client download is required
 [Mutators](docs/screenshots/mutators.png) · [Bots](docs/screenshots/bots.png) ·
 [Theme settings](docs/screenshots/appearance.png) · [Light theme](docs/screenshots/light.png) ·
 [Mobile example](docs/screenshots/mobile.png)
+
+[Map rotation](docs/screenshots/rotation.png) - [Green theme](docs/screenshots/green.png) -
+[Blue theme](docs/screenshots/blue.png)
 
 All examples use **synthetic data**, rendered by the included demo. No private-server screenshots,
 credentials or real player records are included.
@@ -93,6 +100,8 @@ tests, VAC status and actual Steam perk progression. This is not an official whi
 - [Advanced overlay deployment](docs/OVERLAYS.md)
 - [Testing and compatibility](docs/COMPATIBILITY.md)
 - [Match history, data sources and limits](docs/HISTORY.md)
+- [Console research, diagnostics and bot settings](docs/COMMANDS.md)
+- [Map rotation controls and dragging](docs/ROTATIONS.md)
 - [Contributing](CONTRIBUTING.md) · [Publishing releases](docs/RELEASING.md)
 
 ## License

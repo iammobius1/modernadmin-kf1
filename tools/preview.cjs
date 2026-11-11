@@ -10,14 +10,14 @@ const field = (name, value = '', type = 'text') => `<input type="${type}" name="
 const button = (name, value) => `<input type="submit" name="${name}" value="${esc(value)}">`;
 const form = (route, fields) => `<form action="${route}" method="post">${fields}</form>`;
 const select = (name, values, multi = false) => `<select name="${name}" ${multi ? 'multiple size="5"' : ''}>${values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`;
-const fresh = () => ({ map: maps[0], gameType:'KFmod.KFGameType', theme: 'ET_None', active: themes.ET_None, log: [], writes: [], reads: [], denied: false, unsupported: false, players: 2, roster:null });
+const fresh = () => ({ map: maps[0], rotation:maps.slice(0,2), gameType:'KFmod.KFGameType', theme: 'ET_None', active: themes.ET_None, log: [], writes: [], reads: [], denied: false, unsupported: false, players: 2, roster:null });
 let state = fresh();
 function nativeFixture(route, query) {
   if (route === 'current_players') return form(route, '<h3>Connected players</h3><table><tr><th>Player</th><th>Score</th><th>Ping</th><th>IP</th><th>Kick</th><th>Ban</th></tr>'+(state.roster||[{name:'Demo Medic',score:1200,ping:40}]).map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+(p.score??0)+'</td><td>'+(p.ping??40)+'</td><td>192.0.2.99</td><td>'+field('kick','17','checkbox')+'</td><td>'+field('ban','17','checkbox')+'</td></tr>').join('')+'</table>' + field('MinPlayers', '0') + button('Refresh', 'Refresh') + button('kickban', 'Apply kick / ban'));
   if (route === 'current_mutators') return '<p>Selected mutators may affect perk progression. Applies with a level restart.</p>' + form(route, '<table><tr><td>'+field('mutators', 'Example.Whitelisted', 'checkbox') + 'Example mutator</td><td>Independent example.</td></tr><tr><td>'+field('Loadout','None','radio')+'None</td><td>No loadout override.</td></tr><tr><td>'+field('Loadout','Example.A','radio')+'Loadout A</td><td>First exclusive selection.</td></tr><tr><td>'+field('Loadout','Example.B','radio')+'Loadout B</td><td>Second exclusive selection.</td></tr></table>' + button('setmutes', 'Set selected mutators'));
   if (route === 'current_bots') return form(route, select('botaction', ['Add', 'Remove']) + field('addnum', '1') + button('addbotnum', 'Accept') + field('bot', 'DemoBot', 'checkbox') + button('selectbots', 'Apply selection'));
   if (route === 'defaults_menu') return form('defaultsframe', field('GameType', 'KFmod.KFGameType', 'hidden') + select('GameTypeSelect', ['KFmod.KFGameType']) + button('GameTypeSet', 'Select game')) + ['Maps', 'Game', 'Sandbox', 'Access policies', 'Voting', 'Restart level'].map((name, i) => `<a href="defaultsframe?Page=${['defaults_maps', 'defaults_rules&Filter=Game', 'defaults_rules&Filter=Sandbox', 'defaults_ippolicy', 'defaults_votinggameconfig', 'defaults_restart'][i]}&GameType=KFmod.KFGameType">${name}</a>`).join(' ');
-  if (route === 'defaults_maps') return '<p>Save your map list, then use it for the server rotation.</p>' + form(route, field('GameType', 'KFmod.KFGameType', 'hidden') + field('Session', 'fixture-session', 'hidden') + field('ListName', 'Default rotation') + select('MapListNum', ['0', '1']) + button('View', 'Load') + button('Save', 'Save') + button('Use', 'Use') + button('New', 'New') + button('Delete', 'Delete') + '<h3>Available maps</h3>' + select('ExcludeMapsSelect', maps.slice(2), true) + button('MoveMap', ' > ') + button('MoveMap', '>>') + '<h3>In rotation</h3>' + select('IncludeMapsSelect', maps.slice(0, 2), true) + button('MoveMap', ' < ') + button('MoveMap', '<<') + field('MoveMapCount', '1') + button('MoveMap', 'Up') + button('MoveMap', 'Down'));
+  if (route === 'defaults_maps') return '<p>Save your map list, then use it for the server rotation.</p>' + form(route, field('GameType', 'KFmod.KFGameType', 'hidden') + field('Session', 'fixture-session', 'hidden') + field('ListName', 'Default rotation') + select('MapListNum', ['0', '1']) + button('View', 'Load') + button('Save', 'Save') + button('Use', 'Use') + button('New', 'New') + button('Delete', 'Delete') + '<h3>Available maps</h3>' + select('ExcludeMapsSelect', maps.filter(m=>!state.rotation.includes(m)), true) + button('MoveMap', ' > ') + button('MoveMap', '>>') + '<h3>In rotation</h3>' + select('IncludeMapsSelect', state.rotation, true) + button('MoveMap', ' < ') + button('MoveMap', '<<') + field('MoveMapCount', '1') + button('MoveMap', 'Up') + button('MoveMap', 'Down'));
   if (route === 'defaults_rules') return '<h3>Game settings</h3><p>Setting GameLength to Custom turns off perk progression.</p>' + form(route, field('GameType', 'KFmod.KFGameType', 'hidden') + field('Filter', query.get('Filter') || 'Game', 'hidden') + '<table><tr><td>Server name</td><td>' + field('ServerName', 'Community Killing Floor') + '</td></tr><tr><td>Game password</td><td>' + field('GamePassword', 'synthetic-secret') + '</td></tr><tr><td>Difficulty</td><td>' + select('GameDifficulty', ['4', '5', '7']) + '</td></tr></table><label>Friendly fire' + field('FriendlyFire', 'True', 'checkbox') + '</label><textarea name="WelcomeMessage">Synthetic message</textarea><input name="LockedField" disabled value="do-not-send">' + button('Save', 'Save settings') + '<input type="reset" value="Reset">');
   if (route === 'defaults_ippolicy') return form(route, field('IpNo', '0', 'hidden') + select('AcceptDeny', ['ACCEPT', 'DENY']) + field('IPMask', '192.0.2.*') + button('Update', 'Update policy') + button('Delete', 'Delete policy'));
   if (route === 'defaults_votinggameconfig') return '<h3>Voting configurations</h3><table><tr><th>Name</th><th>Mutators</th><th>Actions</th></tr><tr><form action="defaults_votinggameconfig" method="post"><td>' + field('GameConfigIndex', '0', 'hidden') + field('GameName', 'Hard') + '</td><td>' + select('Mutators', ['None', 'Example.A', 'Example.B'], true) + '</td><td>' + button('Update', 'Update') + button('Delete', 'Delete') + '</td></form></tr></table>' + form(route, button('New', 'New configuration'));
@@ -60,13 +60,30 @@ const server = http.createServer(async (req, res) => {
     else if(cmd==='getall KFMod.KFGameReplicationInfo ElapsedTime')state.log.push('WebAdmin: 0) Class KFMod.KFGameReplicationInfo.ElapsedTime = 01) KFGameReplicationInfo '+state.map+'.KFGameReplicationInfo.ElapsedTime = '+(state.clock||0));
     else if (cmd === 'getall KFMod.KFGameType MonsterCollection') state.log.push(`WebAdmin: 0) KFGameType ${state.map}.KFGameType.MonsterCollection = Class'KFMod.${state.active}'`);
     else if (cmd.startsWith('set KFMod.KFGameType SpecialEventType ') && themes[cmd.split(' ').at(-1)]) { state.theme = cmd.split(' ').at(-1); state.writes.push({ SendText: [cmd] }); }
+    else if(cmd==='getmaxtickrate'||cmd==='getcurrenttickrate')state.log.push('WebAdmin: '+(cmd==='getmaxtickrate'?'60.000000':'59.500000'));
+    else if(/^getall KFMod\.(KFGameType|KFGameReplicationInfo) \w+$/.test(cmd)) {
+      const [,cls,prop]=/getall KFMod\.(\w+) (\w+)/.exec(cmd),values={WaveNumber:3,FinalWave:10,MaxMonsters:24,TimeToNextWave:0,bWaveInProgress:'True',ZombiesKilled:15,bTradingDoorsOpen:'False',GameDifficulty:'4.000000'};
+      state.log.push('WebAdmin: 0) Class KFMod.'+cls+'.'+prop+' = 01) '+cls+' '+state.map+'.'+cls+'.'+prop+' = '+(values[prop]??0));
+    }
     else { state.log.push(cmd.startsWith('say ') ? 'DemoAdmin: ' + cmd.slice(4) : 'WebAdmin: command received'); state.writes.push({ SendText: [cmd] }); }
     reply('<frameset><frame src="current_console_log"><frame src="current_console_send"></frameset>'); return;
   }
   if (route === 'current_console_log') { reply(page(state.log.slice(-25).map(s => '&gt; ' + esc(s) + '<br>').join(''))); return; }
   if (['defaultsframe', 'adminsframe', 'currentframe'].includes(route)) {
     const menu = route.replace('frame', '_menu'), main = data.get('Page') || url.searchParams.get('Page') || ({ defaultsframe: 'defaults_maps', adminsframe: 'admins_home', currentframe: 'current_game' })[route];
-    reply(`<frameset><frame name="index" src="${menu}"><frame name="main" src="${esc(main)}"></frameset>`); return;
+    const filter=data.get('Filter')||url.searchParams.get('Filter');
+    reply(`<frameset><frame name="index" src="${menu}"><frame name="main" src="${esc(main+(filter?'?Filter='+encodeURIComponent(filter):''))}"></frameset>`); return;
+  }
+  if(route==='defaults_maps'&&req.method==='POST'){
+    const move=(data.get('MoveMap')||'').trim(),selected=data.getAll('IncludeMapsSelect');
+    if(move==='>')state.rotation.push(...data.getAll('ExcludeMapsSelect').filter(m=>maps.includes(m)&&!state.rotation.includes(m)).reverse());
+    if(move==='>>')state.rotation.push(...maps.filter(m=>!state.rotation.includes(m)));
+    if(move==='<')state.rotation=state.rotation.filter(m=>!selected.includes(m));
+    if(move==='<<')state.rotation=[];
+    if(move==='Up'||move==='Down'){
+      const count=Math.abs(Number(data.get('MoveMapCount'))||0),ordered=state.rotation.filter(m=>selected.includes(m));
+      for(const m of move==='Up'?ordered:ordered.reverse()){const i=state.rotation.indexOf(m);state.rotation.splice(i,1);state.rotation.splice(Math.max(0,Math.min(state.rotation.length,i+(move==='Up'?-count:count))),0,m);}
+    }
   }
   reply(page(nativeFixture(route, url.searchParams)));
 });

@@ -16,6 +16,7 @@
     if (!label && /checkbox|radio/.test(source.type)) label = cell ? textWithoutInputs(cell) : source.nextSibling?.textContent?.trim();
     if (!label && cell?.previousElementSibling && !cell.previousElementSibling.querySelector("input,select,textarea")) label = textWithoutInputs(cell.previousElementSibling);
     target.dataset.label = labels[source.name] || label || words(source.name || source.type);
+    if (source.name === "MinPlayers") target.dataset.help = "Bot-fill target: humans + bots, not a minimum number of humans needed to start. KF normally disables friendly bots (bNoBots=True), so raising this does not create them. Bot commands can disable perk/achievement progress; leave at 0 for a normal human-only server.";
     if (/checkbox|radio/.test(source.type) && cell?.nextElementSibling && !cell.nextElementSibling.querySelector("input,select,textarea")) target.dataset.help = textWithoutInputs(cell.nextElementSibling);
     if (row && /^Bot\d/i.test(source.name)) target.dataset.label = cell ? textWithoutInputs(cell) : source.value;
   }
@@ -84,10 +85,15 @@
         }
         form.append(quantity, roster); out.append(form); continue;
       } else if(name==="defaults_maps") {
-        const meta=el("div","","field-grid"),lists=el("div","","rotation-lists"),ordering=el("div","","rotation-order"),operations=el("div","","form-actions");
-        for(const c of fields){if(c.multiple)lists.append(field(c));else if(c.name==="MoveMapCount")ordering.append(field(c));else meta.append(field(c));}
-        for(const b of buttons){if(b.name==="MoveMap"&&/Up|Down/.test(b.value))ordering.append(b);else if(b.name==="MoveMap")operations.append(b);else operations.append(b);}
-        form.append(meta,operations,lists,ordering);out.append(form);continue;
+        const meta=el("div","","field-grid"),lists=el("div","","rotation-lists"),ordering=el("div","","rotation-order"),operations=el("div","","form-actions"),transfer=el("div","","rotation-transfer");
+        const hints={View:"Open the selected saved rotation for editing. Does not activate it or load a map.",Save:"Save the working maps, order and rotation name to the selected rotation. Does not activate another rotation.",Use:"Save and activate this rotation for future map cycling. Does not immediately travel to a map.",New:"Create a new rotation using this name and the working map list.",Delete:"Delete the selected rotation from the server.",">":"Add selected available maps to the working rotation.","<":"Remove selected maps from the working rotation.",">>":"Add all available maps to the working rotation.","<<":"Remove every map from the working rotation.",Up:"Move selected rotation maps up by the position count.",Down:"Move selected rotation maps down by the position count."};
+        const help=el("p","Load opens a rotation; Save stores edits; Use saves and activates it for future map cycling. Arrows and drops edit the server's working list immediately after confirmation. Save or Use to persist it.","field-note rotation-help");
+        help.id=form.id+"-help";
+        for(const c of fields){if(c.multiple)continue;else if(c.name==="MoveMapCount")ordering.append(field(c));else meta.append(field(c));}
+        for(const b of buttons){b.title=hints[b.name==="MoveMap"?b.value.trim():b.name]||b.value;b.setAttribute("aria-label",b.title);b.setAttribute("aria-describedby",help.id);if(b.name==="MoveMap"&&/Up|Down/.test(b.value))ordering.append(b);else if(b.name==="MoveMap")transfer.append(b);else operations.append(b);}
+        const available=fields.find(c=>c.name==="ExcludeMapsSelect"),included=fields.find(c=>c.name==="IncludeMapsSelect");
+        if(available)lists.append(field(available));lists.append(transfer);if(included)lists.append(field(included));
+        form.append(meta,operations,help,lists,ordering);M.rotation?.enhance(form);out.append(form);continue;
       } else {
         const grid = el("div", "", "field-grid");
         for (const c of fields) grid.append(field(c));
@@ -102,7 +108,7 @@
     }
     // Keep handler navigation and descriptive text, but never carry decorative nested tables.
     const links = [...container.querySelectorAll("a[href]")].filter(a => a.getAttribute("href") !== "#");
-    if (links.length) { const nav = el("div", "", "inline-links"); nav.append(...links); out.append(nav); }
+    if (links.length) { const nav = el(menu?"nav":"div", "", menu?"section-tabs":"inline-links"); if(menu){nav.setAttribute("aria-label","Configuration sections");nav.append(el("strong",name==="defaults_menu"?"Configuration sections":"Administration sections","section-tabs-label"));} nav.append(...links); out.append(nav); }
     container.replaceChildren(out);
   }
   M.panels = { describe, normalize, el };

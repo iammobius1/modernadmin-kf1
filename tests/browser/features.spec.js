@@ -78,7 +78,9 @@ for (const route of ['current_game', 'current_players', 'current_mutators', 'cur
 }
 test('map rotation preserves multiple values, hidden session and exact clicked button', async ({ page, request }) => {
   await ready(page); await navigate(page, 'defaults_maps');
-  await page.locator('[name=ExcludeMapsSelect]').selectOption(['KF-Farm', 'KF-Offices']);
+  const available=page.getByRole('listbox',{name:'Available maps'});
+  await available.getByRole('option',{name:'KF-Farm',exact:true}).click();
+  await available.getByRole('option',{name:'KF-Offices',exact:true}).click({modifiers:['Control']});
   page.on('dialog', d => d.accept());
   await page.locator('input[name=MoveMap][value=" > "]').click();
   await expect(page.locator('#notice')).toContainText('Request processed');

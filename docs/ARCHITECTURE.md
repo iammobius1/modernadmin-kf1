@@ -103,6 +103,17 @@ Theme colors are validated against derived panel/input/button colors: normal tex
 control boundaries/focus at least 3:1. Custom combinations failing checks cannot be applied.
 Console completion only inserts text; sending remains a separate explicit action.
 
+Background reads use the same serialization gate as mutations but do not disable or dim the
+page's controls. The polling preference itself is excluded from the focused-input edit guard.
+Unchanged options/scoreboard rows retain their nodes. Game drafts still pause polling on their
+page, and user actions wait for an in-flight background request rather than overlapping it.
+
+Rotation listboxes mirror selection into the original hidden multi-select controls. Pointer and
+keyboard interactions submit the original stock action with repeated selected fields; they do
+not invent a bulk-replacement API. The working-list behavior and persistence buttons are detailed
+in [Rotations](ROTATIONS.md). [Match diagnostics](COMMANDS.md) use an explicit on-demand read batch;
+they do not run every polling tick or persist console output.
+
 ## Boundaries and limitations
 
 UI state is not authorization: stock handlers remain authoritative. This project changes no

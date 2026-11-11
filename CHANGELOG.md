@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0-dev - unreleased
+
+- Fixed polling paused by the refresh dropdown and removed disabled-control flashing during reads.
+- Preserve unchanged map options and scoreboard nodes; recover game selection after failed previews.
+- Added labeled configuration sections, active tabs, rotation action explanations and group dragging.
+- Added keyboard/range/multiple selection while retaining stock repeated-field action payloads.
+- Added 13 contrast-checked themes with a saturated red default and preserved custom colors.
+- Expanded console keyword suggestions and added on-demand read-only match diagnostics.
+- Documented native/script research, bot-fill semantics, progression-sensitive commands and server-side history options.
+
 ## 0.3.0-dev - unreleased
 
 - Replaced decorative stock layouts with compact labeled forms, mutator groups and bot rosters.

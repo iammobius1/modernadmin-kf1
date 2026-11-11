@@ -8,10 +8,11 @@ test('render community examples using synthetic data only',async({page,request})
   await request.post('/__session',{form:{roster:JSON.stringify([{name:'Demo Medic',kills:142,score:1600,ping:34},{name:'Demo Support',kills:121,score:900,ping:48},{name:'Demo Sharpshooter',kills:114,score:2200,ping:28}])}});
   await page.goto('/ServerAdmin/');await expect(page.locator('#connection')).toHaveText('Connected');
   const nav=async r=>{await expect.poll(()=>page.evaluate(()=>ModernAdmin.state.busy)).toBe(false);await page.evaluate(r=>ModernAdmin.admin.navigate(r),r);};
-  const shot=async name=>page.screenshot({path:'docs/screenshots/'+name+'.png',fullPage:true});
-  await page.locator('#remember-history').check();await shot('overview');
+  const shot=async name=>{await page.clock.runFor(50);await page.screenshot({path:'docs/screenshots/'+name+'.png',fullPage:true});};
+  await page.locator('#remember-history').check();await page.locator('#read-diagnostics').click();await expect(page.locator('#diagnostic-state')).toContainText(' - sampled ');await expect.poll(()=>page.evaluate(()=>ModernAdmin.state.busy)).toBe(false);await shot('overview');
   await nav('current_game');await page.locator('#read-theme').click();await expect(page.locator('#active-theme')).toHaveText('Regular');await shot('game');
   await nav('defaultsframe?Page=defaults_rules&Filter=Game');await shot('configuration');
+  await nav('defaultsframe');await shot('rotation');
   await nav('current_mutators');await shot('mutators');
   await nav('current_bots');await shot('bots');
   await nav('console');await page.locator('#console-input').fill('Welcome! Next map: Biotics Lab.');await page.locator('#console-form button[type=submit]').click();await expect(page.locator('#console-output')).toContainText('Welcome!');
@@ -26,6 +27,7 @@ test('render community examples using synthetic data only',async({page,request})
   await page.locator('.match-card').last().evaluate(n=>n.open=true);await shot('history');
   await nav('appearance');await shot('appearance');
   await page.locator('#color-preset').selectOption('light');await page.locator('#apply-colors').click();await shot('light');
+  for(const theme of ['green','blue']){await page.locator('#color-preset').selectOption(theme);await page.locator('#apply-colors').click();await shot(theme);}
   await page.locator('#color-preset').selectOption('blood');await page.locator('#apply-colors').click();
   await nav('current_game');await page.setViewportSize({width:390,height:844});await shot('mobile');
 });

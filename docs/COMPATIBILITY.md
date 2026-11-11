@@ -11,8 +11,8 @@
 | A2S observation | Zero players before changing actions; VAC flag true throughout the reversible test |
 | Other instances | Three other KF containers retained their IDs, start times and PIDs |
 | Stock advanced accounts | Fixture-tested; unavailable in this live server's existing access-control configuration |
-| Windows local tests | 21 unit checks passed, 2 Unix checks skipped; 128 Firefox/Chromium checks passed (64 per engine) |
-| Linux local checks | All 23 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks and theme contrast |
+| Windows local tests | 37 unit checks passed, 2 Unix checks skipped; 170 browser checks in the full run plus 2 new column-alignment checks, with targeted final checks in both engines |
+| Linux local checks | All 39 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks, theme contrast and diagnostic parsing |
 | Windows/Linux CI | Both platforms configured for unit tests and Firefox/Chromium; remote CI execution still pending |
 | Branded Chrome/Edge | Chromium engine coverage; not a claim of testing every branded release |
 | Steam perk progression | Not yet verified after UI installation |
@@ -39,6 +39,16 @@ one further travel restored the original regular appearance and WestLondon. No s
 occurred for the appearance selection. Both browser engines loaded the deployed handler pages
 without JavaScript errors. The other three containers remained untouched. Game-type-changing
 travel is covered by source inspection and fixtures; the live test retained stock KFGameType.
+
+The 0.4 revision adds regression coverage for selecting polling after a map change, preserved
+DOM nodes and enabled controls during reads, labeled/active configuration navigation, map-group
+selection and dragging, canceled drops, diagnostic parsing and all 13 theme presets. Twenty-eight
+distinct read queries were checked on the private server, along with static executable and
+script-package inspection. All eleven diagnostic values parsed in Firefox and Chromium against
+actual UWeb responses. New map-list mutations are fixture-tested, not live rotation edits.
+The private UI deployment retained the prior configuration bytes and restored its current map
+after restart. The three public instances were unchanged. Fresh synthetic screenshots include
+rotation controls, complete diagnostics and additional theme examples.
 
 VAC being enabled does not prove perk progression or whitelist eligibility. No Tripwire
 certification is claimed. Existing server modifications are outside this UI's compatibility claim.

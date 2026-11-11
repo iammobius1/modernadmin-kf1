@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0-dev - unreleased
+
+- Added a searchable 1,317-entry command inventory from native dispatcher and published script research,
+  including excluded/client-only commands with evidence labels and 717 verified read queries.
+- Added a class/property read builder, with syntax checks and insert-without-execution behavior.
+- Added persistent Raw / Readable console modes; distinguish defaults from objects, explain recognized
+  properties and difficulty values, and retain unknown output without guessing its origin.
+- Separated player moderation from minimum-player controls and their submitted fields; global Refresh
+  now refreshes the visible player roster, with confirmation before discarding selections.
+- Added action tooltips and verified both chat/command selections persist across fresh loads.
+- Embedded the catalog as gzip data using built-in Node/browser APIs; no added dependency or service.
+- Expanded Firefox/Chromium tests and synthetic screenshots.
+
 ## 0.5.0-dev - unreleased
 
 - Fixed console command-library initialization after fresh loads and restored selections.

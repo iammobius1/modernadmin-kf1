@@ -11,8 +11,8 @@
 | A2S observation | Zero players before changing actions; VAC flag true throughout the reversible test |
 | Other instances | Three other KF containers retained their IDs, start times and PIDs |
 | Stock advanced accounts | Fixture-tested; unavailable in this live server's existing access-control configuration |
-| Windows local tests | 40 unit checks passed, 2 Unix checks skipped; 192 browser cases exercised successfully across the full run and targeted fix verification; 2 deliberate screenshot skips |
-| Linux local checks | All 42 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks, artwork preparation, theme contrast and diagnostic parsing |
+| Windows local tests | 46 unit checks passed, 2 Unix checks skipped; 208 browser checks passed in the full run, followed by 18 targeted checks including 2 additional numeric moderation-key cases (210 distinct successful cases); 2 deliberate screenshot skips |
+| Linux local checks | All 48 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks, artwork preparation, theme contrast, catalog and readable-output parsing |
 | Windows/Linux CI | Both platforms configured for unit tests and Firefox/Chromium; remote CI execution still pending |
 | Branded Chrome/Edge | Chromium engine coverage; not a claim of testing every branded release |
 | Steam perk progression | Not yet verified after UI installation |
@@ -72,6 +72,29 @@ screenshots remain outside this repository.
 
 VAC being enabled does not prove perk progression or whitelist eligibility. No Tripwire
 certification is claimed. Existing server modifications are outside this UI's compatibility claim.
+
+The 0.6 command audit indexed 3,763 published script files and 30 named native dispatcher symbols
+(including thunks), then performed 724 audited read attempts covering 721 unique queries on the
+private instance. The UI exposes 717 small verified reads and records the rest as unavailable,
+unconfirmed or large-output references. Large OBJ CLASSES/LINKERS results temporarily slowed the
+shared console until short reads rolled them out of its buffer. No cheat, spawn, arbitrary property
+write, recording or debug/stress commands were trialed. The private INI and native executable hashes
+matched their pre-research values; a default cheats-used flag on an empty server is not a live-player
+perk test. See the [complete inventory](COMMAND-CATALOG.md) for source evidence and coverage limits.
+
+Both browsers previewed the 0.6 UI against twelve real handler pages, loaded all 1,317 catalog entries,
+verified readable output and remembered command mode, and sampled all eleven diagnostic readings.
+Player controls appeared in the correct groups, with no redundant player Refresh control, orphaned
+submit buttons or missing button tooltips on those pages. Diagnostics took approximately 3.2 seconds
+in that preview. Numeric Kick/Ban/Session payload separation is tested in fixtures; no real player was
+kicked or banned for this audit. The query builder and reference-only restrictions are browser-tested.
+
+The final 0.6 build was deployed to the empty private instance and then rechecked through UWeb itself
+in Firefox and Chromium: the served checksum matched the local build, all catalog entries decoded,
+all eleven diagnostic values parsed, and no JavaScript errors occurred on the twelve checked pages.
+The restart restored KF-Deck16, preserved the private configuration byte-for-byte and left all three
+public container identities, PIDs and start times unchanged. The A2S VAC flag remained true. Fresh
+synthetic screenshots demonstrate the player groups, readable console and searchable catalog.
 
 ## Automated coverage
 

@@ -176,6 +176,10 @@
     const body = new URLSearchParams();
     for (const [name, value] of new FormData(form)) if (typeof value === "string") body.append(name, value);
     if (submitter?.name) body.append(submitter.name, submitter.value);
+    if(form.dataset.route.split('?')[0]==='current_players') {
+      if(submitter?.name==='SetMinPlayers'){for(const key of [...body.keys()])if(/^(Kick|Ban|Session)\d+$|^(kick|ban|kickban)$/i.test(key))body.delete(key);}
+      else {body.delete('MinPlayers');body.delete('SetMinPlayers');}
+    }
     const readAction = /^(View|Refresh|GameTypeSet|Search|Filter|Sort|Edit)$/i.test(submitter?.name || "");
     if (!readAction && !window.confirm(`Apply this ${submitter?.value || "administration"} action? Changes use the game's existing rules and permissions.`)) return;
     const route = form.dataset.route;
@@ -249,6 +253,12 @@
     M.consoleUI.setOutput(text.trim());
     if (bottom) output.scrollTop = output.scrollHeight;
   }
+  async function refreshCurrent() {
+    if(view==='current_players'&&dirty&&!window.confirm('Discard unsaved player selections and refresh the player list?'))return;
+    await M.refresh();
+    if(view==='current_players'){dirtyState(false);await displayResponse(await request('current_players'),'current_players');}
+    else if(view==='console')await refreshConsole();
+  }
   $("console-refresh").addEventListener("click", () => action(refreshConsole));
   $("console-form").addEventListener("submit", async e => {
     e.preventDefault();
@@ -290,5 +300,5 @@
   document.addEventListener("visibilitychange", schedule);
   window.addEventListener("beforeunload", e => { if (dirty || state.gameDraft) { e.preventDefault(); e.returnValue = ""; } });
   renderHistory(); schedule();
-  M.admin = { navigate, routeURL, isMutation, renderDocument, renderHistory, dirtyState };
+  M.admin = { navigate, routeURL, isMutation, renderDocument, renderHistory, dirtyState, refreshCurrent };
 })();

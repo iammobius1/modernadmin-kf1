@@ -47,8 +47,15 @@ select[multiple] { min-height:160px; }
 .diagnostic-grid dd { margin:0; font-size:18px; font-weight:600; }
 .rotation-order { display:flex; align-items:flex-end; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .rotation-order .field { width:160px; }
-.console-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px; }
-.console-toolbar label { margin:0; }
+.console-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:10px; }
+.console-toolbar label { margin:0; display:flex; flex-direction:column; gap:6px; }
+.console-toolbar .console-search { flex:1; min-width:180px; }
+.console-toolbar select { width:auto; max-width:100%; }
+#command-catalog { margin:16px 0; padding:12px; border:1px solid var(--line); border-radius:4px; }
+#command-catalog summary { cursor:pointer; font-weight:650; }
+#command-catalog .table-scroll { max-height:480px; }
+#catalog-results td { vertical-align:top; overflow-wrap:anywhere; }
+#catalog-results td:first-child { min-width:170px; }
 .console-toolbar input { flex:1; min-width:150px; }
 .console-output { background:var(--input); color:var(--ink); border:1px solid var(--line); padding:14px; height:360px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.65 ui-monospace,monospace; margin:0 0 12px; }
 .console-entry { display:grid; grid-template-columns:180px minmax(0,1fr) auto; gap:8px; align-items:start; }
@@ -58,6 +65,8 @@ select[multiple] { min-height:160px; }
 .suggestion[aria-selected=true] { border-left:4px solid var(--accent); background:var(--input); }
 .suggestion small { display:block; color:var(--muted); }
 #command-library { margin-top:14px; max-width:780px; }
+#catalog-results td:last-child { min-width:90px; }
+#catalog-results button { white-space:nowrap; overflow-wrap:normal; }
 #history-chart { height:100px; display:flex; align-items:flex-end; gap:3px; border-bottom:1px solid var(--line); margin:14px 0; }
 #history-chart span { display:block; flex:1; max-width:22px; min-width:2px; background:var(--accent); }
 .history-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }

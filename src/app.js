@@ -195,7 +195,7 @@
       throw error;
     }
   }
-  $("refresh").addEventListener("click", () => action(() => refresh()));
+  $("refresh").addEventListener("click", () => action(() => window.ModernAdmin.admin?.refreshCurrent ? window.ModernAdmin.admin.refreshCurrent() : refresh()));
   $("map-search").addEventListener("input", renderMaps);
   $("read-theme").addEventListener("click", () => action(readThemes));
   for (const id of ["map-select", "include-theme", "theme-select"]) $(id).addEventListener("change", () => { state.gameDraft = true; });

@@ -40,7 +40,8 @@
   const storageKey='modernadmin:console:'+M.base.pathname;
   function syncMode(){$("command-library").hidden=$("console-mode").value!=="command";}
   try{const saved=JSON.parse(localStorage.getItem(storageKey));if(['chat','command'].includes(saved?.mode))$("console-mode").value=saved.mode;if(['all','chat','replies'].includes(saved?.output))$("console-output-mode").value=saved.output;}catch{}
-  function save(){try{localStorage.setItem(storageKey,JSON.stringify({mode:$("console-mode").value,output:$("console-output-mode").value}));}catch{}}
+  try{const saved=JSON.parse(localStorage.getItem(storageKey));if(['raw','readable'].includes(saved?.format))$('console-format').value=saved.format;}catch{}
+  function save(){try{localStorage.setItem(storageKey,JSON.stringify({mode:$("console-mode").value,output:$("console-output-mode").value,format:$('console-format').value}));}catch{}}
   $("console-mode").addEventListener("change",()=>{syncMode();hide();save();});
   window.addEventListener('pageshow',syncMode);syncMode();
   input.addEventListener("input",suggest);input.addEventListener("focus",()=>{syncMode();suggest();});
@@ -57,9 +58,11 @@
   });
   function renderOutput(){const q=$("console-filter").value.toLowerCase(),mode=$("console-output-mode").value;
     const chunks=output.split(/(?=>\s*[^\n:]+:)/);const visible=chunks.filter(chunk=>mode==='all'||(mode==='replies')===/^>\s*WebAdmin:/.test(chunk.trim())).join('');
-    $("console-output").textContent=q?visible.split("\n").filter(line=>line.toLowerCase().includes(q)).join("\n"):visible;
+    const formatted=$('console-format').value==='readable'?M.consoleFormat.friendly(visible):visible;
+    $("console-output").textContent=q?formatted.split("\n").filter(line=>line.toLowerCase().includes(q)).join("\n"):formatted;
   }
   $("console-filter").addEventListener("input",renderOutput);
   $("console-output-mode").addEventListener('change',()=>{save();renderOutput();});
-  M.consoleUI={syncMode,setOutput(text){output=text;renderOutput();},sent(text,chat){hide();if(!chat){history.push(text);history=history.slice(-50);cursor=history.length;}},commands};
+  $('console-format').addEventListener('change',()=>{save();renderOutput();});
+  M.consoleUI={syncMode,addCommands(entries){for(const c of entries)if(!commands.some(e=>e[0].toLowerCase()===c[0].toLowerCase())){$('command-preset').append(new Option(c[0]+' - '+c[1],String(commands.length)));commands.push(c);}},setOutput(text){output=text;renderOutput();},sent(text,chat){hide();if(!chat){history.push(text);history=history.slice(-50);cursor=history.length;}},commands};
 })();

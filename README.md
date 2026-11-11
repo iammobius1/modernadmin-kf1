@@ -16,7 +16,9 @@ No additional web service, game package, mutator, or client download is required
 - **Administration:** accounts, groups, memberships and privileges when the server exposes
   stock advanced administration. ModernAdmin does not change the access-control mode.
 - **Console and chat:** saved output filters (all, hide WebAdmin replies, replies only), announcements,
-  expanded command reference and keyword suggestions available immediately on a fresh load.
+  remembered chat/command selection, optional readable output, and keyword suggestions available
+  immediately on a fresh load. Search a 1,317-entry command audit, including 717 verified read queries;
+  build additional class/property reads without editing the UI. Untested or risky entries are reference-only.
 - **Match diagnostics:** on-demand stock read queries for wave state, trader countdown, zed counters,
   difficulty, elapsed time and effective tick rate. No gameplay changes or custom packages.
 - **Seasonal zeds:** select regular, Summer, Halloween or Christmas appearances for the next map;
@@ -45,6 +47,9 @@ No additional web service, game package, mutator, or client download is required
 
 [Map rotation](docs/screenshots/rotation.png) - [Green theme](docs/screenshots/green.png) -
 [Blue theme](docs/screenshots/blue.png)
+
+[Player controls](docs/screenshots/players.png) - [Readable console](docs/screenshots/console-readable.png) -
+[Command research catalog](docs/screenshots/command-catalog.png)
 
 All examples use **synthetic data**, rendered by the included demo. No private-server screenshots,
 credentials or real player records are included.
@@ -103,6 +108,7 @@ tests, VAC status and actual Steam perk progression. This is not an official whi
 - [Testing and compatibility](docs/COMPATIBILITY.md)
 - [Match history, data sources and limits](docs/HISTORY.md)
 - [Console research, diagnostics and bot settings](docs/COMMANDS.md)
+- [Complete command inventory and verification boundaries](docs/COMMAND-CATALOG.md)
 - [Map rotation controls and dragging](docs/ROTATIONS.md)
 - [Contributing](CONTRIBUTING.md) · [Publishing releases](docs/RELEASING.md)
 

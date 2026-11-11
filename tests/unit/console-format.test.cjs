@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {friendly}=require('../../src/console-format.js');
+test('readable mode distinguishes defaults from live objects and labels difficulty',()=>{const s=friendly('> WebAdmin: 0) Class KFMod.KFGameType.GameDifficulty = 2.0000001) KFGameType KF-Farm.KFGameType.GameDifficulty = 5.000000');assert.match(s,/2 \(Normal\).*class default/);assert.match(s,/5 \(Suicidal\).*object: KF-Farm/);});
+test('readable mode explains boolean and timing properties without inventing totals',()=>{assert.match(friendly('> WebAdmin: 0) KFGameType KF-Farm.KFGameType.bTradingDoorsOpen = False'),/Trader doors open: No/);assert.match(friendly('> WebAdmin: 0) KFGameReplicationInfo KF-Farm.KFGameReplicationInfo.TimeToNextWave = 40'),/40 seconds/);assert.match(friendly('> WebAdmin: 0) KFGameType KF-Farm.KFGameType.ZombiesKilled = 20'),/killed this wave: 20/);});
+test('readable mode preserves chat, unknown output, markup-looking strings and unattributed numbers',()=>{for(const s of ['> Player: 0) Class KFMod.KFGameType.GameDifficulty = 7','> WebAdmin: 60.000000','> WebAdmin: unknown <img onerror=alert(1)>','> Player: getmaxtickrate'])assert.equal(friendly(s),s);});
+test('unknown difficulty values remain explicit',()=>assert.match(friendly('> WebAdmin: 0) KFGameType KF-Farm.KFGameType.GameDifficulty = 6'),/6 \(custom \/ unknown\)/));

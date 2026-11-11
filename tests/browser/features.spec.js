@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { test, expect } = require('@playwright/test');
-test('player moderation sends only selected player actions and the requested minimum', async ({ page, request }) => {
+test('player moderation sends selected player actions without minimum-player edits', async ({ page, request }) => {
   await ready(page); await navigate(page, 'current_players');
   await page.locator('[name=kick]').check(); await page.locator('[name=MinPlayers]').fill('2');
   page.once('dialog', d => d.accept()); await page.locator('[name=kickban]').click();
   await expect(page.locator('#notice')).toContainText('Request processed');
   const w = (await writes(request)).at(-1);
-  expect(w.kick).toEqual(['17']); expect(w.ban).toBeUndefined(); expect(w.MinPlayers).toEqual(['2']); expect(w.Refresh).toBeUndefined();
+  expect(w.kick).toEqual(['17']); expect(w.ban).toBeUndefined(); expect(w.MinPlayers).toBeUndefined(); expect(w.Refresh).toBeUndefined();
 });
 
 test('bot quantity action does not submit the separate selection button', async ({ page, request }) => {

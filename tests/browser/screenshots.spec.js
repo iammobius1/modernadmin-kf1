@@ -15,8 +15,11 @@ test('render community examples using synthetic data only',async({page,request})
   await nav('defaultsframe');await shot('rotation');
   await nav('current_mutators');await shot('mutators');
   await nav('current_bots');await shot('bots');
+  await nav('current_players');await shot('players');
   await nav('console');await page.locator('#console-input').fill('Welcome! Next map: Biotics Lab.');await page.locator('#console-form button[type=submit]').click();await expect(page.locator('#console-output')).toContainText('Welcome!');
   await page.locator('#console-mode').selectOption('command');await page.locator('#console-input').fill('get');await shot('console');
+  await page.locator('#console-input').press('Escape');await page.locator('#console-format').selectOption('readable');await shot('console-readable');
+  await page.locator('#catalog-summary').click();await page.locator('#catalog-search').fill('GameDifficulty');await shot('command-catalog');
   await nav('history');await page.locator('#remember-matches').check();await page.locator('#sample-game-clock').check();await request.post('/__session',{form:{clock:'360'}});await page.evaluate(()=>ModernAdmin.action(()=>ModernAdmin.refresh()));
   await page.clock.runFor(60000);
   await request.post('/__session',{form:{clock:'420',roster:JSON.stringify([{name:'Demo Medic',kills:182,score:2400,ping:34},{name:'Demo Sharpshooter',kills:157,score:3100,ping:28}])}});

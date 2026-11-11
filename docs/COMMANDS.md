@@ -6,6 +6,47 @@ Commands run with the stock WebAdmin account's privileges. This is the server co
 in-game `adminlogin` and `admin` prefixes are unnecessary here. Client HUD, rendering and player
 controller commands found in general cheat lists are not automatically server-console commands.
 
+## Searchable command inventory
+
+Open **Browse command research** on Console & chat. The complete audit contains 1,317 entries:
+native parser tokens, script exec declarations (including overrides), and property queries. Filter
+verified reads separately from reference-only entries. The 717 reviewed read queries have an Insert
+button; selecting one never sends it. Source-only, unavailable, client-context and unsafe entries
+explain their limits and have no execution shortcut. Existing curated administration presets remain
+available with their own effect descriptions and confirmation.
+
+The [full inventory](COMMAND-CATALOG.md) records the build, source links, native addresses and
+724 private-server read attempts covering 721 distinct queries. The audit indexes 3,763 script files
+and 30 native dispatcher symbols, including thunks. Generic commands have an open-ended argument
+space: no finite preset list can enumerate every loaded class/property or future package. The query
+builder therefore accepts an explicit `Package.Class` and property for GET/GETALL, and rejects extra
+arguments or separators. A listed source class need not exist in the running server.
+
+Do not treat a successful property read as permission to change it. Bot/spawn, cheats, debug/stress,
+recording, arbitrary SET/POKE and gameplay mutations were not used to explore the private server.
+Large object-tree/linker dumps can also make the shared output buffer slow; those are reference-only.
+
+## Readable output and remembered choices
+
+Choose **Format: Readable** to explain recognized WebAdmin output: named difficulty values, Yes/No
+flags, seconds for known timers, and separate labels for class defaults and instantiated objects.
+Unknown output, chat and unattributed numbers stay intact. **Raw** restores the original text.
+The translator does not execute commands, infer which administrator issued a reply, or claim that
+a default value represents the current match. Both display modes use text rendering, never HTML.
+
+Chat versus command mode was already remembered before 0.6; both directions now have explicit
+fresh-load regression coverage. Format and output filters persist too. These preferences are scoped
+to the browser's origin: changing tunnel port, hostname (`localhost` versus `127.0.0.1`), browser
+profile or private browsing creates a separate preference store.
+
+## Player controls
+
+Kick, Session ban and Ban checkboxes select player actions. The moderation button applies those
+selections. **Set** belongs to Minimum players and saves only that bot-fill target. The stock handler
+processes checked moderation fields on any submitted form, so ModernAdmin removes those fields from
+Set submissions and excludes minimum-player fields from moderation submissions. Global **Refresh**
+reloads the player roster; pending selections require confirmation before being discarded.
+
 ## Reads available beyond the stock interface
 
 The Overview diagnostics button makes eleven sequential read queries, only when clicked.
@@ -65,7 +106,7 @@ were corroborated with live read queries. These addresses describe that build on
 
 The installed script package was also inspected for property/function names. Published scripts
 provide semantic context; neither a symbol nor a string alone proves a command is reachable
-from WebAdmin. Twenty-eight read-only queries were exercised against a private KF1 Linux server.
+from WebAdmin. The initial audit exercised 28 read queries; the expanded 0.6 audit is linked above.
 The candidate names `KFGameReplicationInfo.WaveNum` and `bGameEnded` were rejected by that build;
 the verified wave field is `WaveNumber`. No debug/gameplay-changing commands were trialed.
 The replication object's `NumMonsters` exists but is not the maintained remaining-zed display;

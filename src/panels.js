@@ -53,8 +53,14 @@
       const fields = controls.filter(c => !["submit", "reset", "button", "hidden"].includes(c.type)&&!tableControls.has(c));
       const buttons = controls.filter(c => ["submit", "reset", "button"].includes(c.type));
       for (const c of controls.filter(c => c.type === "hidden")) form.append(c);
-      if(playerTables.length){const wrap=el("div","","table-scroll");wrap.append(...playerTables);form.append(wrap);}
-      if (name === "current_mutators") {
+      if (name === "current_players") {
+        const roster=group('Player moderation','Select Kick, Session ban or Ban beside the relevant players, then apply the selected actions.');
+        if(playerTables.length){const wrap=el('div','','table-scroll');wrap.append(...playerTables);roster.append(wrap);}
+        const minimum=group('Minimum players','This setting is separate from player moderation.');
+        for(const c of fields)(c.name==='MinPlayers'?minimum:roster).append(field(c));
+        for(const b of buttons){if(/^Refresh$/i.test(b.name))continue;if(b.name==='SetMinPlayers'){b.title='Save only the minimum-player bot-fill target. Selected Kick/Ban boxes are not submitted.';minimum.append(b);}else{b.title='Apply the checked player moderation actions only. Does not change Minimum players.';roster.append(b);}}
+        form.append(roster);if(minimum.querySelector('input,select,button'))form.append(minimum);out.append(form);continue;
+      } else if (name === "current_mutators") {
         const independent = group("Independent selections", "Select any combination of checkboxes.");
         const independentGrid = el("div", "", "choice-grid"); independent.append(independentGrid);
         const groups = new Map();

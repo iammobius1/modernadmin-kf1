@@ -25,6 +25,13 @@ run SteamCMD, compile game code or change configuration.
 One bundled template uses an existing UWeb route; it does not assume KF can serve arbitrary JS
 files. The browser runs the UI while the existing game handlers execute administration actions.
 
+The large command metadata index is gzip-compressed with Node's built-in `zlib`, embedded in that
+same template, and decoded asynchronously with the browser's built-in `DecompressionStream` API.
+This keeps the legacy server's template smaller without a network dependency or compression library.
+Current Firefox and Chromium are covered by tests. A browser without this API shows a catalog-loading
+error while the core UI and curated commands remain available. No Python or research tools are needed
+to build from the checked-in factual command index; raw game source and binaries are not distributed.
+
 ## Install and distribute
 
 The default installation is a backup and one-file copy. It needs no development runtime on the

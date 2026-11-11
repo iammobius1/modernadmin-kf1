@@ -96,6 +96,11 @@ The restart restored KF-Deck16, preserved the private configuration byte-for-byt
 public container identities, PIDs and start times unchanged. The A2S VAC flag remained true. Fresh
 synthetic screenshots demonstrate the player groups, readable console and searchable catalog.
 
+The 0.6.1 follow-up adds configuration-tab descriptions. Four existing navigation/tooltip browser
+checks passed, and Firefox/Chromium verified hover titles and accessible descriptions on all ten
+actual private-server configuration tabs. The private-only deployment preserved configuration and
+restored the same map; public instances were unchanged.
+
 ## Automated coverage
 
 Installer tests cover plan-without-write, install/restore, upgrades, backup corruption, foreign

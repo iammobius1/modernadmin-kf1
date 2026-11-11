@@ -24,9 +24,33 @@
     setmutes:'Save the selected mutators for a session load. Eligibility depends on the mutators selected.',GameTypeSet:'Open settings for this game type; does not load another game.',
     Refresh:'Read the latest values without applying edits.',View:'Load the selected rotation for editing; does not activate it.',Save:'Save this form\'s settings using the stock server handler.',Use:'Save and activate the selected map rotation for future map cycling.',New:'Create a new entry using the current form values.',Delete:'Delete this entry from the server after confirmation.',
     Update:'Update this policy or voting entry with the values in its row.',mod:'Save this administrator account and its privileges.',addnew:'Create this administrator account.',submit:'Save the selected memberships or privileges.'};
-  function scan(){for(const c of document.querySelectorAll('button,input[type=submit],input[type=reset],select,input[type=checkbox]')){
+  const sections={
+    defaults_maps:'Edit saved map rotations, their map order and which rotation is used for future map cycling.',
+    defaults_ippolicy:'Manage IP access rules and player-ID bans that control who may connect.',
+    defaults_votinggameconfig:'Define the game types, map lists and options offered by the map-voting system.',
+    defaults_restart:'Open the level-restart controls. Restarting reloads the current level and affects connected players.'
+  };
+  const groups={
+    chat:'Configure chat and message handling, including the limits exposed by this game type.',
+    game:'Configure difficulty, match length and the other gameplay rules exposed by this game type.',
+    'kick voting':'Configure whether players can vote to kick someone and the vote requirements.',
+    'map voting':'Configure player map voting, including voting limits, timing and map-selection rules.',
+    sandbox:'Configure custom waves, cash, spawning and trader timing. Custom game length disables perk progression.',
+    server:'Configure server capacity, spectators, lobby timing and other server-level options.',
+    bots:'Configure the bot settings exposed by this game type. Bot changes can affect perk progression.',
+    rules:'Configure additional gameplay rules exposed by this game type.'
+  };
+  function sectionHint(link){
+    try{
+      const url=new URL(link.getAttribute('href').replace(/^#/,''),location.href);
+      const page=url.searchParams.get('Page')||url.pathname.split('/').pop();
+      const filter=url.searchParams.get('Filter')||link.textContent.trim();
+      return sections[page]||(page==='defaults_rules'?(groups[filter.toLowerCase()]||'Open the '+filter+' settings supplied by this game type.'):'Open the '+link.textContent.trim()+' administration section.');
+    }catch{return 'Open this configuration section.';}
+  }
+  function scan(){for(const c of document.querySelectorAll('button,input[type=submit],input[type=reset],select,input[type=checkbox],#section-menu .section-tabs a')){
     if(c.title){if(!c.hasAttribute('aria-description'))c.setAttribute('aria-description',c.title);continue;}
-    let hint=byId[c.id]||byName[c.name];
+    let hint=c.matches('#section-menu .section-tabs a')?sectionHint(c):byId[c.id]||byName[c.name];
     if(!hint&&/^(Kick|Ban|Session)\d+$/i.test(c.name))hint=c.name.startsWith('Kick')?'Select this player for disconnection. Apply player actions to submit.':c.name.startsWith('Session')?'Select this player for a session ban. Apply player actions to submit.':'Select this player for a persistent ban. Apply player actions to submit.';
     if(!hint&&c.closest('#console-form')&&c.type==='submit')hint='Send the input using the selected chat or command mode. Commands require confirmation.';
     if(!hint&&c.closest('#artwork-form')&&c.type==='submit')hint='Apply and remember these artwork choices on this browser.';

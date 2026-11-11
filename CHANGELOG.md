@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1-dev - unreleased
+
+- Added descriptive hover tooltips and accessible descriptions to configuration section tabs,
+  including Maps, Chat, Game, voting, Sandbox, Server, access policies and restart controls.
+
 ## 0.6.0-dev - unreleased
 
 - Added a searchable 1,317-entry command inventory from native dispatcher and published script research,

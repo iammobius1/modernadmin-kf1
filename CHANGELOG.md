@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0-dev - unreleased
+
+- Separated command execution evidence, semantic evidence, tested conditions, effects and WebAdmin usefulness.
+- Retained the complete research inventory while limiting normal suggestions/Insert to 13 useful readouts
+  and two seasonal controls with recorded lifecycle evidence; moved generic queries into a research section.
+- Added independent product-scope, execution and meaning filters, per-entry source/limit details and
+  explicit promotion criteria. Response-tested defaults and risky commands cannot promote themselves.
+
 ## 0.6.1-dev - unreleased
 
 - Added descriptive hover tooltips and accessible descriptions to configuration section tabs,

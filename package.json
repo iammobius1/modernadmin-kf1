@@ -1,6 +1,6 @@
 {
   "name": "modernadmin-kf1",
-  "version": "0.6.1-dev",
+  "version": "0.7.0-dev",
   "private": true,
   "description": "A per-instance KF1 WebAdmin interface served by the game",
   "license": "GPL-3.0-only",

@@ -17,8 +17,9 @@ No additional web service, game package, mutator, or client download is required
   stock advanced administration. ModernAdmin does not change the access-control mode.
 - **Console and chat:** saved output filters (all, hide WebAdmin replies, replies only), announcements,
   remembered chat/command selection, optional readable output, and keyword suggestions available
-  immediately on a fresh load. Search a 1,317-entry command audit, including 717 verified read queries;
-  build additional class/property reads without editing the UI. Untested or risky entries are reference-only.
+  immediately on a fresh load. Operator suggestions focus on useful WebAdmin readouts and tested controls.
+  A separate 1,323-entry research catalog records execution, meaning, tested conditions and effects;
+  a successful response alone does not turn a research command into an operator tool.
 - **Match diagnostics:** on-demand stock read queries for wave state, trader countdown, zed counters,
   difficulty, elapsed time and effective tick rate. No gameplay changes or custom packages.
 - **Seasonal zeds:** select regular, Summer, Halloween or Christmas appearances for the next map;

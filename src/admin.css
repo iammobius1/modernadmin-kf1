@@ -67,6 +67,15 @@ select[multiple] { min-height:160px; }
 #command-library { margin-top:14px; max-width:780px; }
 #catalog-results td:last-child { min-width:90px; }
 #catalog-results button { white-space:nowrap; overflow-wrap:normal; }
+#catalog-results small { display:block; margin-top:6px; color:var(--muted); }
+#catalog-results dl { margin:0; min-width:240px; }
+#catalog-results dt { font-weight:650; margin-top:8px; }
+#catalog-results dt:first-child { margin-top:0; }
+#catalog-results dd { margin:2px 0 8px; }
+#catalog-results details { margin-top:10px; }
+#research-query { margin-top:16px; }
+#command-catalog > .field-grid { align-items:end; }
+#catalog-results td:nth-child(2) { min-width:140px; }
 #history-chart { height:100px; display:flex; align-items:flex-end; gap:3px; border-bottom:1px solid var(--line); margin:14px 0; }
 #history-chart span { display:block; flex:1; max-width:22px; min-width:2px; background:var(--accent); }
 .history-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }

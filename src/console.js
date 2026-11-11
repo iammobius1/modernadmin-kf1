@@ -2,27 +2,7 @@
 (() => {
   "use strict";
   const M=window.ModernAdmin, $=M.$;
-  const commands=[
-    ["getmaxtickrate","Read the server tick-rate cap."],
-    ["getcurrenttickrate","Read the current server tick rate."],
-    ["get KFMod.KFGameType SpecialEventType","Read the configured next-map seasonal setting."],
-    ["getall KFMod.KFGameType MonsterCollection","Read active monster collections."],
-    ["getall KFMod.KFGameReplicationInfo ElapsedTime","Read KF1 elapsed game time; ignore class defaults and inspect the active instance."],
-    ["get Engine.GameInfo GameDifficulty","Read the default game difficulty."],
-    ["get Engine.GameInfo MaxPlayers","Read the default player limit."],
-    ["say ","Broadcast a chat announcement. Add your message."],
-    ["pause","Toggle pause/unpause immediately using the stock WebAdmin handler. Affects everyone; this is a toggle, not an explicit desired state."],
-    ...["WaveNumber","FinalWave","MaxMonsters","bWaveInProgress","TimeToNextWave","GameDiff","bMatchHasBegun"].map(p=>["getall KFMod.KFGameReplicationInfo "+p,"Read live "+p+" from replication info. Ignore Class defaults; WaveNumber is zero-based; MaxMonsters is the HUD remaining-zed counter."]),
-    ["getall KFMod.KFGameType ZombiesKilled","Read zeds killed in the current wave; this resets when a new wave is prepared."],
-    ...["NumMonsters","TotalMaxMonsters","bTradingDoorsOpen","bNoBots","MinPlayers","NumPlayers","NumBots","GameDifficulty","KFGameLength","LobbyTimeOut","TimeBetweenWaves","bNoLateJoiners"].map(p=>["getall KFMod.KFGameType "+p,"Read active "+p+". Ignore Class defaults; this does not change the game."]),
-    ...["KFGameLength","LobbyTimeOut","TimeBetweenWaves","bNoLateJoiners"].map(p=>["get KFMod.KFGameType "+p,"Read configured class default "+p+"; it may differ from the running match."]),
-    ["get IpDrv.TcpNetDriver NetServerMaxTickRate","Read configured Internet tick limit. The native build may clamp this value; compare getmaxtickrate."],
-    ["get IpDrv.TcpNetDriver LanServerMaxTickRate","Read configured LAN tick limit."],
-    ["get IpDrv.TcpNetDriver MaxClientRate","Read configured per-client bandwidth cap."],
-    ["get IpDrv.TcpNetDriver MaxInternetClientRate","Read configured Internet client bandwidth cap."],
-    ["get Engine.GameInfo MaxSpectators","Read the default spectator-slot limit."],
-    ...Object.entries({ET_None:"regular",ET_SummerSideshow:"Summer",ET_HillbillyHorror:"Halloween",ET_TwistedChristmas:"Christmas"}).map(([v,n])=>["set KFMod.KFGameType SpecialEventType "+v,"Save "+n+" zeds for the next map; does not load a map."])
-  ];
+  const commands=M.commandEvidence.presets.map(entry=>entry.slice());
   let matches=[], index=0, output="", history=[], cursor=0;
   const input=$("console-input"), list=$("command-suggestions");
   function hide(){list.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");}

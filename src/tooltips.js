@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const byId={
+    'catalog-scope':'Separate useful WebAdmin controls/readouts from research candidates and commands outside the product scope.',
+    'catalog-execution':'Filter by what was actually inspected or executed. A returned value alone does not validate its meaning.',
+    'catalog-meaning':'Filter by semantic evidence: unknown, supported by implementation, or an observed effect.',
     refresh:'Refresh session values and the visible player list or console output. Player selections require confirmation before being discarded.',
     'restart-level':'Restart the current level through the stock handler after confirmation; connected players are affected.',
     'read-diagnostics':'Run eleven read-only console queries. Replies also appear in the shared WebAdmin console buffer.',

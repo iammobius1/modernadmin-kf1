@@ -6,11 +6,11 @@ const root = path.resolve(__dirname, '..');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 function build() {
   let template = fs.readFileSync(path.join(root, 'src/rootframe.html'), 'utf8').replaceAll('\r\n', '\n');
-  for (const [marker, files] of [['/* MODERNADMIN_STYLE */', ['styles.css', 'admin.css']], ['/* MODERNADMIN_SCRIPT */', ['app.js', 'panels.js', 'rotation.js', 'themes.js', 'artwork.js', 'console-format.js', 'console.js', 'command-data.js', 'catalog.js', 'diagnostics.js', 'history.js', 'admin.js', 'tooltips.js']]]) {
+  for (const [marker, files] of [['/* MODERNADMIN_STYLE */', ['styles.css', 'admin.css']], ['/* MODERNADMIN_SCRIPT */', ['app.js', 'panels.js', 'rotation.js', 'themes.js', 'artwork.js', 'console-format.js', 'command-evidence.js', 'console.js', 'command-data.js', 'catalog.js', 'diagnostics.js', 'history.js', 'admin.js', 'tooltips.js']]]) {
     if (template.split(marker).length !== 2) throw Error('Expected one build marker');
     const text = files.map(name => {
       if(name==='command-data.js'){
-        const data=require(path.join(root,'src',name));
+        const data=require('../src/command-evidence.js').enrich(require(path.join(root,'src',name)));
         const compressed=require('node:zlib').gzipSync(JSON.stringify(data)).toString('base64');
         return `window.ModernAdmin.loadCommandData = async () => { if(!window.DecompressionStream)throw Error('This browser cannot decode the command catalog. Use a current Firefox or Chromium browser.'); const bytes=Uint8Array.from(atob('${compressed}'), c=>c.charCodeAt(0)); return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); };`;
       }

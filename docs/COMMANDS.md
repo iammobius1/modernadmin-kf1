@@ -8,18 +8,27 @@ controller commands found in general cheat lists are not automatically server-co
 
 ## Searchable command inventory
 
-Open **Browse command research** on Console & chat. The complete audit contains 1,317 entries:
-native parser tokens, script exec declarations (including overrides), and property queries. Filter
-verified reads separately from reference-only entries. The 717 reviewed read queries have an Insert
-button; selecting one never sends it. Source-only, unavailable, client-context and unsafe entries
-explain their limits and have no execution shortcut. Existing curated administration presets remain
-available with their own effect descriptions and confirmation.
+Open **Command catalog and research** on Console & chat. The 1,323 entries retain all original
+research plus six concrete control/candidate invocations. The default **Operator tools** view contains
+13 useful readouts and two regular/Christmas seasonal controls with recorded evidence. Normal command
+suggestions use this same explicit list; hundreds of successful property probes no longer crowd it.
+
+Filter WebAdmin use, execution evidence and semantic evidence independently. Each entry separates
+**Execution**, **Meaning**, **Tested conditions**, and **Effects / safety**, with source/eligibility limits
+under an expandable detail. A live response can coexist with unknown meaning, defaults-only results
+or unacceptable cost. Research candidates and excluded/client-only entries remain searchable without
+an Insert shortcut. Inserting an operator command never executes it.
+
+The former 717 response-tested small reads remain recorded; that evidence alone does not make them
+useful WebAdmin features. Promotion requires a concrete operator purpose, suitable WebAdmin context,
+understood meaning/effects and recorded tests. Existing stock UI workflows are separate from this
+console-catalog assessment and retain their behavior.
 
 The [full inventory](COMMAND-CATALOG.md) records the build, source links, native addresses and
 724 private-server read attempts covering 721 distinct queries. The audit indexes 3,763 script files
 and 30 native dispatcher symbols, including thunks. Generic commands have an open-ended argument
 space: no finite preset list can enumerate every loaded class/property or future package. The query
-builder therefore accepts an explicit `Package.Class` and property for GET/GETALL, and rejects extra
+builder, collapsed under **Research query builder**, therefore accepts an explicit `Package.Class` and property for GET/GETALL, and rejects extra
 arguments or separators. A listed source class need not exist in the running server.
 
 Do not treat a successful property read as permission to change it. Bot/spawn, cheats, debug/stress,
@@ -78,12 +87,12 @@ so it is not a lifetime or whole-match total. Fields are defined by
 and [KFGameType](https://github.com/InsultingPros/KillingFloor/blob/main/KFMod/Classes/KFGameType.uc).
 
 Other inspected candidates include lobby timeout, late-join policy, standard game length,
-wave interval, bot counts and bandwidth defaults. Reads are in the library; dedicated mutation
+wave interval, bot counts and bandwidth defaults. Reads remain in the research catalog; dedicated mutation
 controls are not added merely because a property exists. Some are already available under a
 stock settings category, and some are overwritten during game initialization or difficulty setup.
-Custom length/debug/gameplay tweaks need separate progression testing. Seasonal appearance is
-the existing tested next-map exception. The stock WebAdmin `pause` toggle is also offered with
-an explicit effect description and command confirmation.
+Custom length/debug/gameplay tweaks need separate progression testing. Regular/Christmas seasonal
+appearance is the existing tested next-map exception. The stock WebAdmin `pause` toggle remains a
+research candidate here: its handler is inspected, but a dedicated live trial is not recorded.
 
 ## Minimum players and progression
 

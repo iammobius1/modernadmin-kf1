@@ -1,5 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const data=require('../../src/command-data.js');
+const evidence=require('../../src/command-evidence.js'),catalog=evidence.enrich(data);
+
+test('response success does not imply meaning, live-player evidence or operator promotion',()=>{
+ const row=catalog.records.find(r=>r.command==='getall ROEngine.KFSteamStatsAndAchievements bUsedCheats');
+ assert.equal(row.execution.code,'response');assert.equal(row.meaning.code,'unknown');assert.match(row.conditions,/ONLY class defaults/);assert.equal(row.use.code,'candidate');assert.equal(row.insertable,false);assert.match(row.eligibility,/do not prove/);
+});
+test('operator controls and readouts are explicit and preserve the complete research inventory',()=>{
+ assert.equal(catalog.records.length,data.records.length+6);
+ const promoted=catalog.records.filter(r=>r.insertable);assert.equal(promoted.length,15);
+ assert.deepEqual(promoted.map(r=>r.command).sort(),evidence.presets.map(r=>r[0]).sort());
+ const read=promoted.find(r=>r.command==='getall KFMod.KFGameReplicationInfo MaxMonsters');assert.equal(read.meaning.code,'source');assert.equal(read.effects.code,'read');
+ const control=promoted.find(r=>r.command.endsWith('ET_TwistedChristmas'));assert.equal(control.execution.code,'lifecycle');assert.match(control.conditions,/Reboot persistence.*not verified/);assert.match(control.effects.text,/Perk progression not tested/);
+ assert.equal(catalog.records.find(r=>r.command.endsWith('ET_SummerSideshow')).insertable,false);
+});
+test('unsafe and expensive commands remain excluded even when parsing or execution is proven',()=>{
+ const dump=catalog.records.find(r=>r.command==='obj classes');assert.equal(dump.execution.code,'response');assert.equal(dump.effects.code,'cost');assert.equal(dump.use.code,'excluded');
+ const cheat=catalog.records.find(r=>r.command==='KillZeds');assert.equal(cheat.use.code,'excluded');assert.match(cheat.effects.text,/cheats-used/);
+ const unknown=evidence.classify(['newcmd','Native: Something','unknown','Reference only; inspect context','native/123',0]);assert.equal(unknown.execution.code,'parser');assert.equal(unknown.insertable,false);
+});
 test('complete research catalog retains excluded and context-dependent evidence',()=>{assert.equal(data.meta.scriptFiles,3763);assert.ok(data.records.length>1300);assert.ok(data.records.some(r=>r[0]==='EnableCheats'&&r[3].includes('Excluded')&&!r[5]));assert.ok(data.records.some(r=>r[0]==='memstat'&&r[3].includes('Unavailable')&&!r[5]));assert.ok(data.records.some(r=>r[0]==='obj classes'&&r[3].includes('large output')&&!r[5]));});
 test('automatic insertion is restricted to the reviewed read vocabulary',()=>{const allowed=/^(?:get(?:all)?\s+[\w.]+\s+\w+|getmaxtickrate|getcurrenttickrate|namecount|obj hash|obj list class=KFGameType)$/i;for(const row of data.records.filter(r=>r[5]))assert.match(row[0],allowed);assert.ok(data.records.filter(r=>r[5]).length>700);});

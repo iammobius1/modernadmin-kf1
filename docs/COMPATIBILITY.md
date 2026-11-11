@@ -11,8 +11,8 @@
 | A2S observation | Zero players before changing actions; VAC flag true throughout the reversible test |
 | Other instances | Three other KF containers retained their IDs, start times and PIDs |
 | Stock advanced accounts | Fixture-tested; unavailable in this live server's existing access-control configuration |
-| Windows local tests | 46 unit checks passed, 2 Unix checks skipped; 208 browser checks passed in the full run, followed by 18 targeted checks including 2 additional numeric moderation-key cases (210 distinct successful cases); 2 deliberate screenshot skips |
-| Linux local checks | All 48 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks, artwork preparation, theme contrast, catalog and readable-output parsing |
+| Windows local tests | 0.7: 49 unit checks passed, 2 Unix checks skipped; 102 relevant Firefox/Chromium cases passed. Prior 0.6 coverage: 210 distinct successful browser cases across full/targeted runs; 2 deliberate screenshot skips |
+| Linux local checks | All 51 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks, artwork preparation, theme contrast, evidence classification and readable-output parsing |
 | Windows/Linux CI | Both platforms configured for unit tests and Firefox/Chromium; remote CI execution still pending |
 | Branded Chrome/Edge | Chromium engine coverage; not a claim of testing every branded release |
 | Steam perk progression | Not yet verified after UI installation |
@@ -100,6 +100,20 @@ The 0.6.1 follow-up adds configuration-tab descriptions. Four existing navigatio
 checks passed, and Firefox/Chromium verified hover titles and accessible descriptions on all ten
 actual private-server configuration tabs. The private-only deployment preserved configuration and
 restored the same map; public instances were unchanged.
+
+The 0.7 catalog reclassifies existing evidence without conducting new gameplay experiments. Tests
+verify that a response/default-only observation cannot imply semantic validation or operator promotion,
+that expensive/unsafe findings remain excluded, and that controls retain explicit lifecycle and perk-test
+limits. Browser checks cover independent evidence filters, the reduced operator suggestions, complete
+research access, insert-without-execution behavior and the separate research-query builder. The 102-case
+run covers research, console, layout, diagnostics, history, themes and rotation regressions in both engines;
+the complete browser suite was not rerun for this classification change.
+
+Firefox and Chromium also verified the 0.7 build against the real private UWeb server, both before
+and after deployment: 1,323 catalog records, 15 operator presets, candidate/default-only distinctions,
+two lifecycle-tested controls, twelve handler pages and eleven diagnostic readings. No JavaScript
+errors were observed. The empty private instance was restarted and returned to KF-Deck16; INI bytes
+were unchanged and the three public instances retained their identities, PIDs and start times.
 
 ## Automated coverage
 

@@ -10,7 +10,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">M</span> ModernAdmin <span class="edition">KF1</span></a>
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">M</span><img id="game-logo" alt="Killing Floor" width="40" height="40" hidden> ModernAdmin <span class="edition">KF1</span></a>
     <span class="status" id="connection" role="status">Connecting</span>
   </header>
   <div class="layout">
@@ -29,7 +29,8 @@
         <a href="#appearance" data-view="appearance">Appearance</a>
       </nav>
       <div class="stock-links"><button id="restart-level" class="secondary" type="button">Restart level</button></div>
-      <p class="sidebar-note">ModernAdmin 0.4</p>
+      <img id="game-poster" alt="Killing Floor cover artwork" hidden>
+      <p class="sidebar-note">ModernAdmin 0.5</p>
     </aside>
     <main id="overview">
       <div class="page-heading">
@@ -102,7 +103,8 @@
         <p id="edit-state" class="field-note" hidden>Unsaved edits. Background refresh will not replace this form.</p>
       </section>
       <section id="console-section" class="panel" hidden>
-        <div class="console-toolbar"><label for="console-filter">Filter output</label><input id="console-filter" type="search" placeholder="Find text in recent output"><button id="console-refresh" type="button" class="secondary">Refresh output</button></div>
+        <div class="console-toolbar"><label for="console-output-mode">Show</label><select id="console-output-mode"><option value="all">All output</option><option value="chat">Hide WebAdmin replies</option><option value="replies">WebAdmin replies only</option></select><label for="console-filter">Filter output</label><input id="console-filter" type="search" placeholder="Find text in recent output"><button id="console-refresh" type="button" class="secondary">Refresh output</button></div>
+        <p class="field-note">The game shares this rolling buffer across administrators. Diagnostics, seasonal-setting reads and optional history-clock queries also produce WebAdmin replies. The Show filter is saved on this browser; hiding replies also hides manual command results and errors. It is a display filter, not a separate chat archive.</p>
         <pre id="console-output" class="console-output" tabindex="0" aria-label="Recent console output"></pre>
         <form id="console-form"><div class="console-entry"><select id="console-mode" aria-label="Send as"><option value="chat">Chat announcement</option><option value="command">Console command</option></select><div class="command-input"><input id="console-input" aria-label="Message or command" type="text" maxlength="200" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="command-suggestions" aria-expanded="false"><div id="command-suggestions" role="listbox" hidden></div></div><button type="submit">Send</button></div></form>
         <div id="command-library" hidden><label for="command-preset">Command reference</label><select id="command-preset"><option value="">Choose a command to insert...</option></select><p id="command-help" class="field-note">Type to filter suggestions. Arrow keys select, Tab inserts, Escape closes. Selection never executes a command.</p></div>
@@ -122,6 +124,9 @@
       </section>
       <section id="appearance-section" class="panel" hidden>
         <form id="appearance-form"><div class="field-grid"><label>Theme<select id="color-preset"><option value="blood">Killing Floor - black &amp; red</option><option value="light">Light</option><option value="contrast">High contrast</option><option value="custom">Custom</option></select></label><label>Background<input id="color-bg" type="color" value="#100b0d"></label><label>Foreground<input id="color-ink" type="color" value="#f4edef"></label><label>Accent<input id="color-accent" type="color" value="#ef2929"></label></div><p id="color-report" role="status"></p><button id="apply-colors" type="submit">Apply theme</button></form>
+        <h2>Game artwork</h2>
+        <p class="field-note">Optional images served by this KF1 installation. Prepare the installed game's icon and cover using the installation instructions. They are not bundled with ModernAdmin. Missing images leave a plain layout. Preferences are saved on this browser.</p>
+        <form id="artwork-form"><div class="field-grid"><label class="check-label"><input id="art-logo" type="checkbox"> KF icon beside ModernAdmin</label><label class="check-label"><input id="art-characters" type="checkbox"> Logo and character artwork below navigation</label><label class="check-label"><input id="art-favicon" type="checkbox"> KF browser-tab icon</label><label>Character / cover image path<input id="art-poster" type="text" value="/images/modernadmin-kf-cover.bmp"></label></div><p class="field-note">Use a local /images/ path for your own screenshots or artwork. Images stay separate from controls and text for readability.</p><button type="submit">Apply artwork</button></form>
         <p class="field-note">Saved on this browser. Text must meet 4.5:1 contrast; control boundaries and focus indicators meet 3:1. Invalid combinations are rejected.</p>
       </section>
       <footer>ModernAdmin KF1 &middot; GPL-3.0-only <span>Served by Killing Floor</span></footer>

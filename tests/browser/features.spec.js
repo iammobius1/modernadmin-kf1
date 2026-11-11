@@ -83,8 +83,10 @@ test('map rotation preserves multiple values, hidden session and exact clicked b
   await available.getByRole('option',{name:'KF-Offices',exact:true}).click({modifiers:['Control']});
   page.on('dialog', d => d.accept());
   await page.locator('input[name=MoveMap][value=" > "]').click();
+  expect(await writes(request)).toHaveLength(0);
+  await page.locator('[name=Save]').click();
   await expect(page.locator('#notice')).toContainText('Request processed');
-  const w = (await writes(request)).at(-1);
+  const w = (await writes(request))[0];
   expect(w.ExcludeMapsSelect).toEqual(['KF-Farm', 'KF-Offices']);
   expect(w.Session).toEqual(['fixture-session']); expect(w.MoveMap).toEqual([' > ']); expect(w.Save).toBeUndefined();
 });

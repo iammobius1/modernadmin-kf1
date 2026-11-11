@@ -22,7 +22,8 @@
     if(!found)return null;
     return /^(True|False)$/i.test(found[2])?found[2].toLowerCase()==="true":Number(found[2]);
   }
-  if(typeof module!=="undefined"&&module.exports){module.exports={fields,parse};return;}
+  function difficulty(value){return value+' - '+({1:'Beginner',2:'Normal',4:'Hard',5:'Suicidal',7:'Hell on Earth'}[value]||'Custom / unknown');}
+  if(typeof module!=="undefined"&&module.exports){module.exports={fields,parse,difficulty};return;}
   const M=window.ModernAdmin,$=M.$;
   function clear(){ $("diagnostic-values").replaceChildren();$("diagnostic-state").textContent="Not sampled. Read-only queries run only when requested."; }
   $("read-diagnostics").addEventListener("click",()=>M.action(async()=>{
@@ -33,10 +34,12 @@
       if(!map||before.querySelector('[name="GameTypeSelect"]')?.value.toLowerCase()!=="kfmod.kfgametype")throw Error("Diagnostics require the stock Killing Floor game type and map controls.");
       $("diagnostic-state").textContent="Sampling "+map+"...";
       const cells=fields.map(f=>{const group=M.panels.el("div"),value=M.panels.el("dd","Unavailable");group.append(M.panels.el("dt",f[1]),value);$("diagnostic-values").append(group);return value;});
+      let previous=await M.consoleText();
       for(let i=0;i<fields.length;i++){
-        const previous=await M.consoleText();await M.command(fields[i][0]);const output=await M.consoleText();
+        await M.command(fields[i][0]);const output=await M.consoleText();
         const value=output===previous?null:parse(output,fields[i],map);
-        cells[i].textContent=value===null?"Unavailable":typeof value==="boolean"?(value?"Yes":"No"):(Number.isInteger(value)?value:value.toFixed(2))+(fields[i][4]||"");
+        previous=output;
+        cells[i].textContent=value===null?"Unavailable":fields[i][3]==='GameDifficulty'?difficulty(value):typeof value==="boolean"?(value?"Yes":"No"):(Number.isInteger(value)?value:value.toFixed(2))+(fields[i][4]||"");
       }
       const after=await M.request("current_game");
       if(after.querySelector('[name="MapSelect"]')?.value.toLowerCase()!==map.toLowerCase()){clear();throw Error("Map changed during sampling; discarded the mixed snapshot. Read again after loading.");}

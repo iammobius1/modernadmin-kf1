@@ -44,6 +44,36 @@ nor Python is required on the game server for a copy installation.
 
 ## Optional checksummed installer
 
+### Optional installed game artwork
+
+The plain UI works without images. The Appearance page can enable the KF icon beside ModernAdmin,
+the original cover with its logo and characters below navigation, and the browser-tab icon separately.
+Those preferences are local to each browser. Missing images fall back to the plain layout.
+
+ModernAdmin does not redistribute proprietary game assets. This optional helper reads `Help/KFIcon.ico`
+and `Help/KillingFloorLogo.bmp` from your own installation. Run it as the game-file owner, during
+installation, or on your development machine and copy its two resulting files to the server:
+
+```sh
+node tools/prepare-art.cjs --game-root /srv/kf
+node tools/prepare-art.cjs --game-root /srv/kf --apply
+```
+
+On Windows, replace `/srv/kf` with a quoted path such as `"D:\KFServer"`. The first command is a plan;
+`--apply` creates `Web/images/modernadmin-kf-icon.bmp` and `modernadmin-kf-cover.bmp`. Different existing
+files are never overwritten. Optional `--web-root PATH` selects an overlay or staging Web directory.
+The icon's pixels are rewrapped as a BMP because stock [ImageServer](https://github.com/InsultingPros/KillingFloor/blob/main/UWeb/Classes/ImageServer.uc)
+accepts JPEG/GIF/BMP, not ICO. This uses Node's standard library; no image library or Python is needed.
+No game code or packages are changed. Keep these locally prepared files out of community release archives.
+
+For manual cover-only installation, copy `Help/KillingFloorLogo.bmp` to
+`Web/images/modernadmin-kf-cover.bmp` and disable the icon options. Custom screenshots/art can be placed
+under `Web/images` and selected through Appearance using a `/images/name.jpg` path (JPEG/GIF/BMP).
+Images are not placed behind text or controls. External URLs are rejected. Remove the two prepared
+files manually when uninstalling if desired; the template restore helper leaves artwork alone.
+
+### Template installer
+
 If Node.js 22+ is already available where you manage the files, the helper validates the stock
 templates, preserves a backup, installs atomically and refuses unsafe restores. It never controls
 game processes. `--web-root` means the **Web directory**, not `System` or `Web/ServerAdmin`.

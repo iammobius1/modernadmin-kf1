@@ -11,8 +11,8 @@
 | A2S observation | Zero players before changing actions; VAC flag true throughout the reversible test |
 | Other instances | Three other KF containers retained their IDs, start times and PIDs |
 | Stock advanced accounts | Fixture-tested; unavailable in this live server's existing access-control configuration |
-| Windows local tests | 37 unit checks passed, 2 Unix checks skipped; 170 browser checks in the full run plus 2 new column-alignment checks, with targeted final checks in both engines |
-| Linux local checks | All 39 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks, theme contrast and diagnostic parsing |
+| Windows local tests | 40 unit checks passed, 2 Unix checks skipped; 192 browser cases exercised successfully across the full run and targeted fix verification; 2 deliberate screenshot skips |
+| Linux local checks | All 42 unit checks passed under Ubuntu WSL, including Unix ownership/mode, symlinks, artwork preparation, theme contrast and diagnostic parsing |
 | Windows/Linux CI | Both platforms configured for unit tests and Firefox/Chromium; remote CI execution still pending |
 | Branded Chrome/Edge | Chromium engine coverage; not a claim of testing every branded release |
 | Steam perk progression | Not yet verified after UI installation |
@@ -49,6 +49,26 @@ actual UWeb responses. New map-list mutations are fixture-tested, not live rotat
 The private UI deployment retained the prior configuration bytes and restored its current map
 after restart. The three public instances were unchanged. Fresh synthetic screenshots include
 rotation controls, complete diagnostics and additional theme examples.
+
+The 0.5 revision fixes fresh-load console suggestions and adds persistent output filters, local
+rotation drafts with explicit apply, conflict/failure handling, named difficulty values and optional
+installed-game artwork. A full diagnostic read is now 25 requests rather than 35. The first full
+browser run passed 190 cases and caught two command-recall regressions (one per engine); the fix
+then passed all 10 relevant console checks, completing coverage of 192 distinct cases. Screenshots
+were regenerated separately with synthetic data. WSL tests used the existing Node 18 environment;
+the documented supported development baseline remains Node 22+.
+
+The owner-authorized private rotation restoration exercised the new draft/apply path against the
+real stock handler: one queued Down operation and one Save restored all 41 maps to the matching
+public configurations, without map travel. The live working list had diverged while the saved
+configuration already matched. A private config backup preceded that restoration. Subsequent UI
+deployment preserved those config bytes, restarted only the empty private instance, and restored
+its previous map. Both engines verified the deployed template checksum, 12 native handler pages,
+all 11 diagnostic readings and successful decoding of the prepared KF1 icon and cover. Live samples
+took approximately 3.3 and 3.5 seconds through the SSH tunnel; this is a measurement, not a latency
+guarantee. No JavaScript errors were observed. Multi-map add/remove and concurrent-edit failures
+remain fixture-tested; only the requested reorder was applied live. Proprietary artwork and private
+screenshots remain outside this repository.
 
 VAC being enabled does not prove perk progression or whitelist eligibility. No Tripwire
 certification is claimed. Existing server modifications are outside this UI's compatibility claim.

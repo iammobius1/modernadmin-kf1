@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0-dev - unreleased
+
+- Fixed console command-library initialization after fresh loads and restored selections.
+- Added persistent filters for shared WebAdmin replies, with an explanation of diagnostic output.
+- Made map drags/arrows local drafts with explicit apply, discard, conflict checks and no uncertain retries.
+- Reduced a complete diagnostic sample from 35 to 25 requests; added exact difficulty labels.
+- Added optional installed-game icon, cover/character art and favicon with independent browser preferences.
+- Added a dependency-free, cross-platform asset preparation helper; no proprietary assets are distributed.
+- Expanded both-browser regression coverage and refreshed synthetic screenshots.
+
 ## 0.4.0-dev - unreleased
 
 - Fixed polling paused by the refresh dropdown and removed disabled-control flashing during reads.

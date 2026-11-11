@@ -172,6 +172,7 @@
     if (state.busy && state.background) await new Promise(resolve=>document.addEventListener("modernadmin:idle",resolve,{once:true}));
     if (state.busy) return;
     if (form.dataset.invalid) { notice("Unsupported form target; nothing sent.", true); return; }
+    if (M.rotation?.stage(form, submitter)) return;
     const body = new URLSearchParams();
     for (const [name, value] of new FormData(form)) if (typeof value === "string") body.append(name, value);
     if (submitter?.name) body.append(submitter.name, submitter.value);
@@ -179,7 +180,7 @@
     if (!readAction && !window.confirm(`Apply this ${submitter?.value || "administration"} action? Changes use the game's existing rules and permissions.`)) return;
     const route = form.dataset.route;
     await action(async () => {
-      const doc = await request(route, body);
+      const doc = await (M.rotation?.hasDraft(form) ? M.rotation.apply(form, body) : request(route, body));
       dirtyState(false);
       await displayResponse(doc, route);
       notice("Request processed. Review the server response below; HTTP success alone does not confirm a setting changed.");
@@ -240,6 +241,7 @@
   }
 
   async function refreshConsole() {
+    M.consoleUI?.syncMode();
     // Display only the log body text, never executable HTML; keep it out of storage.
     const text = await M.consoleText();
     const output = $("console-output");
@@ -288,5 +290,5 @@
   document.addEventListener("visibilitychange", schedule);
   window.addEventListener("beforeunload", e => { if (dirty || state.gameDraft) { e.preventDefault(); e.returnValue = ""; } });
   renderHistory(); schedule();
-  M.admin = { navigate, routeURL, isMutation, renderDocument, renderHistory };
+  M.admin = { navigate, routeURL, isMutation, renderDocument, renderHistory, dirtyState };
 })();

@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 function build() {
   let template = fs.readFileSync(path.join(root, 'src/rootframe.html'), 'utf8').replaceAll('\r\n', '\n');
-  for (const [marker, files] of [['/* MODERNADMIN_STYLE */', ['styles.css', 'admin.css']], ['/* MODERNADMIN_SCRIPT */', ['app.js', 'panels.js', 'rotation.js', 'themes.js', 'console.js', 'diagnostics.js', 'history.js', 'admin.js']]]) {
+  for (const [marker, files] of [['/* MODERNADMIN_STYLE */', ['styles.css', 'admin.css']], ['/* MODERNADMIN_SCRIPT */', ['app.js', 'panels.js', 'rotation.js', 'themes.js', 'artwork.js', 'console.js', 'diagnostics.js', 'history.js', 'admin.js']]]) {
     if (template.split(marker).length !== 2) throw Error('Expected one build marker');
     const text = files.map(name => fs.readFileSync(path.join(root, 'src', name), 'utf8').replaceAll('\r\n', '\n')).join('\n');
     if (/<\/(script|style)/i.test(text)) throw Error('Unsafe inline closing tag');

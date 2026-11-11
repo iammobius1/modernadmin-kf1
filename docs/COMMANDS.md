@@ -74,3 +74,16 @@ The [stock console handler](https://github.com/InsultingPros/KillingFloor/blob/m
 special-cases chat and pause, checks permissions, then forwards other commands to the engine.
 
 Source archives, binaries, real console captures and credentials are not redistributed here.
+
+## Shared output and sampling cost
+
+The console is the game's rolling WebAdmin buffer, shared with other administrators. Diagnostics,
+seasonal-setting reads and optional history-clock sampling also write replies there. The saved Show
+filter can hide WebAdmin replies or show only those replies. Hiding them also hides manual command
+results/errors; the filter does not prevent the game from generating output and is not a chat archive.
+
+A full diagnostic sample now uses 25 HTTP requests: two map checks, eleven command POSTs and twelve
+console reads. Reusing each readback as the next baseline removes ten redundant reads. Commands remain
+sequential because results share one buffer. Readings are not atomic, and map changes invalidate them.
+Difficulty displays the exact value plus Beginner (1), Normal (2), Hard (4), Suicidal (5), or Hell on Earth (7).
+Other values are labeled Custom / unknown.

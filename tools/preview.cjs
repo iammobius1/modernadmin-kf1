@@ -77,7 +77,7 @@ const server = http.createServer(async (req, res) => {
   if(route==='defaults_maps'&&req.method==='POST'){
     const move=(data.get('MoveMap')||'').trim(),selected=data.getAll('IncludeMapsSelect');
     if(move==='>')state.rotation.push(...data.getAll('ExcludeMapsSelect').filter(m=>maps.includes(m)&&!state.rotation.includes(m)).reverse());
-    if(move==='>>')state.rotation.push(...maps.filter(m=>!state.rotation.includes(m)));
+    if(move==='>>')state.rotation.push(...maps.filter(m=>!state.rotation.includes(m)).reverse());
     if(move==='<')state.rotation=state.rotation.filter(m=>!selected.includes(m));
     if(move==='<<')state.rotation=[];
     if(move==='Up'||move==='Down'){

@@ -10,12 +10,13 @@ No additional web service, game package, mutator, or client download is required
 
 - **Live session:** stage game type, map and optional seasonal zeds, then load once with a single
   confirmation. Overview, player moderation, bot quantity/rosters and clearly labeled mutator groups.
-- **Configuration:** labeled section tabs, map rotations with group drag/keyboard selection and
-  explained Load/Save/Use controls, every settings category exposed by the server, IP/ID access
+- **Configuration:** labeled section tabs, map rotations with locally queued group drag/keyboard edits and
+  explicit Apply & save / Apply & use controls, every settings category exposed by the server, IP/ID access
   policies, voting configurations and level restarts.
 - **Administration:** accounts, groups, memberships and privileges when the server exposes
   stock advanced administration. ModernAdmin does not change the access-control mode.
-- **Console and chat:** filterable output, announcements, expanded command reference and keyword suggestions.
+- **Console and chat:** saved output filters (all, hide WebAdmin replies, replies only), announcements,
+  expanded command reference and keyword suggestions available immediately on a fresh load.
 - **Match diagnostics:** on-demand stock read queries for wave state, trader countdown, zed counters,
   difficulty, elapsed time and effective tick rate. No gameplay changes or custom packages.
 - **Seasonal zeds:** select regular, Summer, Halloween or Christmas appearances for the next map;
@@ -28,7 +29,8 @@ No additional web service, game package, mutator, or client download is required
   and pauses when the browser is not observing; these are not guaranteed final-match results.
 - **Appearance:** 13 presets including black/red, green, blue, white, gray, amber, teal, violet,
   orange, paper and ice; custom background, foreground and
-  accent colors with enforced text, button and focus contrast checks.
+  accent colors with enforced text, button and focus contrast checks. Optional installed KF1 icon,
+  cover/character panel and tab icon, with independent toggles and a local custom-image path.
 - **Firefox and Chromium:** both are included in the headless test matrix on Windows and Linux CI.
   Chrome uses the Chromium engine; Edge is a secondary compatibility target.
 

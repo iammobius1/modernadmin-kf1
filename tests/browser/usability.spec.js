@@ -32,31 +32,34 @@ test('configuration subsections are labeled and active tab updates',async({page}
 test('rotation controls explain persistence and keep arrows between the lists',async({page})=>{
   await ready(page);await nav(page,'defaults_maps');
   for(const name of ['View','Save','Use','New','Delete'])await expect(page.locator('[name='+name+']')).toHaveAttribute('title',/.{20}/);
-  await expect(page.locator('.rotation-help')).toContainText('Use saves and activates');
+  await expect(page.locator('.rotation-help')).toContainText('use saves and activates');
   const a=await available(page).boundingBox(),b=await rotation(page).boundingBox(),arrows=await page.locator('.rotation-transfer').boundingBox();expect(arrows.x).toBeGreaterThan(a.x+a.width);expect(arrows.x+arrows.width).toBeLessThan(b.x);
 });
 test('Ctrl selection drags multiple maps in one stock request',async({page,request})=>{
   await ready(page);await nav(page,'defaults_maps');const list=available(page);
   await list.getByText('KF-Farm',{exact:true}).click();await list.getByText('KF-Foundry',{exact:true}).click({modifiers:['Control']});
-  await expect(list.locator('[aria-selected=true]')).toHaveCount(2);page.once('dialog',d=>d.accept());
+  await expect(list.locator('[aria-selected=true]')).toHaveCount(2);
   await list.getByText('KF-Farm',{exact:true}).dragTo(rotation(page));
-  await expect(page.locator('#notice')).toContainText('Request processed');const w=await writes(request);expect(w).toHaveLength(1);expect(w[0].ExcludeMapsSelect).toEqual(['KF-Farm','KF-Foundry']);expect(w[0].MoveMap).toEqual([' > ']);expect(w[0].Session).toEqual(['fixture-session']);
+  await expect(page.getByText('Discard queued edits (1)')).toBeVisible();expect(await writes(request)).toHaveLength(0);
+  page.once('dialog',d=>d.accept());await page.locator('[name=Save]').click();
+  await expect(page.locator('#notice')).toContainText('Request processed');const w=await writes(request);expect(w).toHaveLength(2);expect(w[0].ExcludeMapsSelect).toEqual(['KF-Farm','KF-Foundry']);expect(w[0].MoveMap).toEqual([' > ']);expect(w[0].Session).toEqual(['fixture-session']);
   await expect(rotation(page).getByText('KF-Farm',{exact:true})).toBeVisible();
 });
 test('Shift range and keyboard selection preserve repeated form values',async({page,request})=>{
   await ready(page);await nav(page,'defaults_maps');const list=available(page);
   await list.getByText('KF-Farm',{exact:true}).click();await list.getByText('KF-Foundry',{exact:true}).click({modifiers:['Shift']});await expect(list.locator('[aria-selected=true]')).toHaveCount(3);
   await list.press('Home');await list.press('Shift+ArrowDown');await expect(list.locator('[aria-selected=true]')).toHaveCount(2);
-  page.once('dialog',d=>d.accept());await page.locator('[name=MoveMap][value=" > "]').click();expect((await writes(request))[0].ExcludeMapsSelect).toEqual(['KF-Farm','KF-Offices']);
+  await page.locator('[name=MoveMap][value=" > "]').click();expect(await writes(request)).toHaveLength(0);page.once('dialog',d=>d.accept());await page.locator('[name=Save]').click();await expect(page.locator('#notice')).toContainText('Request processed');expect((await writes(request))[0].ExcludeMapsSelect).toEqual(['KF-Farm','KF-Offices']);
 });
 test('rotation drop submits ordering without loading a map',async({page,request})=>{
-  await ready(page);await nav(page,'defaults_maps');page.once('dialog',d=>d.accept());
+  await ready(page);await nav(page,'defaults_maps');
   await rotation(page).getByText('KF-BioticsLab',{exact:true}).dragTo(rotation(page).getByText('KF-WestLondon',{exact:true}));
-  await expect(page.locator('#notice')).toContainText('Request processed');const w=await writes(request);expect(w).toHaveLength(1);expect(w[0].MoveMap).toEqual(['Up']);expect(w[0].MoveMapCount).toEqual(['1']);expect(w[0].IncludeMapsSelect).toEqual(['KF-BioticsLab']);expect(w[0].SwitchMap).toBeUndefined();
+  await expect(page.getByText('Discard queued edits (1)')).toBeVisible();expect(await writes(request)).toHaveLength(0);page.once('dialog',d=>d.accept());await page.locator('[name=Save]').click();
+  await expect(page.locator('#notice')).toContainText('Request processed');const w=await writes(request);expect(w).toHaveLength(2);expect(w[0].MoveMap).toEqual(['Up']);expect(w[0].MoveMapCount).toEqual(['1']);expect(w[0].IncludeMapsSelect).toEqual(['KF-BioticsLab']);expect(w[0].SwitchMap).toBeUndefined();
   await expect(rotation(page).getByRole('option').first()).toHaveText('KF-BioticsLab');
 });
-test('canceling a drop leaves the server and lists unchanged',async({page,request})=>{
-  await ready(page);await nav(page,'defaults_maps');page.once('dialog',d=>d.dismiss());await available(page).getByText('KF-Farm',{exact:true}).dragTo(rotation(page));expect(await writes(request)).toHaveLength(0);await expect(available(page).getByText('KF-Farm',{exact:true})).toBeVisible();
+test('discarding a drop leaves the server and restores lists unchanged',async({page,request})=>{
+  await ready(page);await nav(page,'defaults_maps');await available(page).getByText('KF-Farm',{exact:true}).dragTo(rotation(page));await page.getByText('Discard queued edits (1)').click();expect(await writes(request)).toHaveLength(0);await expect(available(page).getByText('KF-Farm',{exact:true})).toBeVisible();
 });
 test('diagnostics are on demand, read only and use live actor values',async({page,request})=>{
   await ready(page);await expect(page.locator('#diagnostic-values dd')).toHaveCount(0);await page.locator('#read-diagnostics').click();await expect(page.locator('#diagnostic-state')).toContainText(' - sampled ');

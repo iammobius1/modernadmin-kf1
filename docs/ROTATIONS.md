@@ -7,8 +7,8 @@ marks the active section; the available categories depend on the stock handler a
 | Action | Effect |
 | --- | --- |
 | Load | Open the selected saved rotation for editing; no activation or map travel. |
-| Save | Persist working maps, order and name to the selected rotation. |
-| Use | Save and activate this rotation for future cycling; no immediate map travel. |
+| Apply & save | Send queued edits, then persist maps, order and name to the selected rotation. |
+| Apply & use | Send queued edits, save and activate this rotation for future cycling; no immediate map travel. |
 | New | Create another named rotation from the working list. |
 | Delete | Remove the selected rotation. |
 | `>` / `<` | Add/remove selected maps in the working list. |
@@ -25,11 +25,17 @@ the stock handler's list boundaries; this is a group shift, not an arbitrary con
 Arrows are between the lists, with ordering controls underneath. Keyboard selection supports
 arrows, Shift+arrows, Home/End, Space and Ctrl/Cmd+A; action buttons remain available.
 
-Drops request the same stock action as the arrows, once, after confirmation. They do not reload
-the game. Selection alone sends nothing. These operations edit the server's working list;
-Save/Use persist it. A failed request is never automatically replayed: reload the view and
-inspect the resulting list first. The server decides additions/order, including where newly
-added maps land. Concurrent administrators share the stock handler's state.
+Drops and arrows only edit a local draft. They send no requests and show no confirmation dialog.
+Discard queued edits restores the loaded order locally. Apply & save or Apply & use asks once,
+checks that the server order still matches the loaded baseline, sends the queued stock operations,
+checks their returned order, then saves. This uses multiple requests because the stock handler has
+no atomic bulk-replace endpoint. It does not travel to another map.
+
+A failed or unconfirmed request stops the sequence without retrying; earlier steps may have reached
+the server. Reload the page and inspect the actual list before continuing. The preflight check catches
+existing conflicts, but cannot lock out another administrator editing during the sequence. Avoid
+simultaneous rotation editing. Loading/creating/deleting a different rotation is blocked until the
+draft is applied or discarded. Multi-map additions follow the stock handler's reversed insertion order.
 
 Behavior was checked against
 [xWebQueryDefaults](https://github.com/InsultingPros/KillingFloor/blob/main/XWebAdmin/Classes/xWebQueryDefaults.uc).

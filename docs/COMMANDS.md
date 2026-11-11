@@ -8,10 +8,14 @@ controller commands found in general cheat lists are not automatically server-co
 
 ## Searchable command inventory
 
-Open **Command catalog and research** on Console & chat. The 1,323 entries retain all original
-research plus six concrete control/candidate invocations. The default **Operator tools** view contains
-13 useful readouts and two regular/Christmas seasonal controls with recorded evidence. Normal command
-suggestions use this same explicit list; hundreds of successful property probes no longer crowd it.
+Open **Command catalog and research** on Console & chat. The 1,378 entries retain the original
+research and add exact validated configuration invocations. **Operator tools** offers 55 readouts
+and 27 controls: match diagnostics, all four seasonal variants, stock SAY/PAUSE, and GET/GETALL/SET
+for 21 configuration properties. Normal suggestions use the same 82-entry list. SET templates
+require replacing `<value>`; selecting one never sends it. Read each setting's limits first.
+
+The [validation ledger](COMMAND-VALIDATION.md) records map/restart persistence, URL overrides,
+voting-handler absence, source semantics and exact command-route probes.
 
 Filter WebAdmin use, execution evidence and semantic evidence independently. Each entry separates
 **Execution**, **Meaning**, **Tested conditions**, and **Effects / safety**, with source/eligibility limits

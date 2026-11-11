@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 (() => {
   'use strict';
+  const validation=typeof module!=='undefined'&&module.exports?require('./command-validation.js'):window.ModernAdmin.commandValidation;
   // Promotion is explicit. A successful property dump never promotes itself into the product.
   const readouts=[
     ['getmaxtickrate','Effective server tick cap'],
@@ -19,16 +20,17 @@
   ];
   const controls=[
     ['set KFMod.KFGameType SpecialEventType ET_None','Set regular zeds for the next map'],
-    ['set KFMod.KFGameType SpecialEventType ET_TwistedChristmas','Set Christmas zeds for the next map']
+    ['set KFMod.KFGameType SpecialEventType ET_TwistedChristmas','Set Christmas zeds for the next map'],
+    ['set KFMod.KFGameType SpecialEventType ET_SummerSideshow','Set Summer zeds for the next map'],
+    ['set KFMod.KFGameType SpecialEventType ET_HillbillyHorror','Set Halloween zeds for the next map']
   ];
   const source='XWebAdmin/Classes/xWebQueryCurrent.uc';
   const additions=[...controls.map(([command,purpose])=>[command,'WebAdmin control',purpose,'Seasonal round trip','KFMod/Classes/KFGameType.uc',0]),
-    ['set KFMod.KFGameType SpecialEventType ET_SummerSideshow','WebAdmin candidate','Set Summer appearance for the next map','Seasonal source only','KFMod/Classes/KFGameType.uc',0],
-    ['set KFMod.KFGameType SpecialEventType ET_HillbillyHorror','WebAdmin candidate','Set Halloween appearance for the next map','Seasonal source only','KFMod/Classes/KFGameType.uc',0],
     ['say <message>','WebAdmin candidate','Broadcast a chat announcement','Handler inspected',source,0],
     ['pause','WebAdmin candidate','Toggle pause/unpause; affects the whole match','Handler inspected',source,0]
   ];
-  const presets=[...readouts.map(([c,d])=>[c,'Read '+d+'. Does not change gameplay; inspect object/default labels.']),...controls.map(([c,d])=>[c,d+'. Takes effect on normal map travel; does not load a map.'])];
+  for(const [cls,p,d,limits,ref] of validation.settings)for(const kind of ['get','getall','set'])additions.push([kind+' '+cls+' '+p+(kind==='set'?' <value>':''),'Configuration: '+cls,d,kind==='set'?'Config lifecycle':'Config readback',ref,kind==='set'?0:1]);
+  const presets=[...readouts.map(([c,d])=>[c,'Read '+d+'. Does not change gameplay; inspect object/default labels.']),...controls.map(([c,d])=>[c,d+'. Takes effect on normal map travel; does not load a map.']),['say <message>','Broadcast through stock WebAdmin; replace the message placeholder.'],['pause','Toggle pause for the entire match. Check the current pause state first.'],...validation.settings.flatMap(([cls,p,d,limits])=>[['get '+cls+' '+p,'Configured default: '+d+'. '+limits],['getall '+cls+' '+p,'Active objects and defaults: '+d+'. '+limits],['set '+cls+' '+p+' <value>','Change and persist '+d+'. Replace <value>. '+limits]])];
   function classify(row){
     const [command,context,description,legacy,reference,readInsert]=row;
     const response=legacy.startsWith('Verified'),knownRead=response||!!readInsert;
@@ -46,16 +48,36 @@
     if(execution.code==='unavailable'||execution.code==='unconfirmed')use={code:'excluded',text:'No usable response established',reason:execution.text};
     const readout=readouts.find(([c])=>c.toLowerCase()===command.toLowerCase());
     if(readout&&response){use={code:'readout',text:'Useful WebAdmin readout',reason:readout[1]};meaning={code:'source',text:'Meaning supported by implementation inspection and parsed live readback; not an independent in-match measurement.'};}
-    if(readout&&/ (SpecialEventType|MonsterCollection)$/.test(command))conditions='Empty private server; used to read configured and active appearance during the regular/Christmas normal-map-travel round trip. Real-client visuals and other seasonal variants not verified.';
+    if(readout&&/ (SpecialEventType|MonsterCollection)$/.test(command))conditions='Empty private server; configured appearance and active monster collections checked across normal map travel for all four seasonal variants. Real-client visuals not verified.';
     const control=controls.find(([c])=>c===command);
-    if(control){use={code:'control',text:'WebAdmin control',reason:control[1]};execution={code:'lifecycle',text:'WebAdmin write and subsequent readback tested'};meaning={code:'observed',text:'Expected active monster collection observed after normal map travel'};conditions='Empty private server; Christmas setting applied, normal map travel, active collection checked, regular setting and original map restored. Reboot persistence and real-client visuals not verified.';effects={code:'change',text:'Changes next-map seasonal appearance. Original settings restored; VAC flag stayed true. Perk progression not tested.'};}
+    if(control){use={code:'control',text:'WebAdmin control',reason:control[1]};execution={code:'lifecycle',text:'WebAdmin write and subsequent readback tested'};meaning={code:'observed',text:'Expected active monster collection observed after normal map travel'};conditions='Empty private server; this variant applied and active collection checked after normal map travel. Original settings and map restored. Reboot persistence and real-client visuals not verified.';effects={code:'change',text:'Changes next-map seasonal appearance. Original settings restored; VAC flag stayed true. Perk progression not tested.'};}
     if(legacy==='Seasonal source only'){execution={code:'source',text:'Shared seasonal implementation inspected; this variant not live-tested'};meaning={code:'source',text:'Enum and next-map behavior supported by source; this variant needs an end-to-end trial'};effects={code:'change',text:'Changes next-map seasonal appearance; this variant was not executed in the audit.'};}
-    if(legacy==='Handler inspected'){execution={code:'source',text:'Explicit stock WebAdmin handler inspected; no dedicated live trial recorded here'};meaning={code:'source',text:description+'; implementation-backed'};effects={code:'change',text:command==='pause'?'Changes match pause state. Toggle rather than an explicit desired state.':'Sends an announcement visible to connected players.'};}
+    if(legacy==='Handler inspected'){execution={code:'lifecycle',text:'Stock WebAdmin handler exercised on the empty private server'};meaning={code:'observed',text:command==='pause'?'Live Level.Pauser set and cleared; also tested with bAdminCanPause=False':'Unique announcement observed in the shared WebAdmin chat buffer'};conditions='Empty private server, original state restored. Connected-client display and paused simulation timing were not independently measured.';effects={code:'change',text:command==='pause'?'Changes match pause state. Toggle rather than an explicit desired state; bypasses the player-admin pause gate.':'Broadcasts an announcement; message content can be seen by connected players.'};use={code:'control',text:'WebAdmin control',reason:description};}
+    const setting=validation.settings.find(([cls,p])=>new RegExp('^(get|getall|set) '+cls.replaceAll('.','\\.')+' '+p+'(?: <value>)?$','i').test(command));
+    if(setting){
+      const [cls,p,d,limits]=setting,write=command.startsWith('set '),objects=command.startsWith('getall ');
+      use={code:write?'control':'readout',text:write?'WebAdmin control':'Useful WebAdmin readout',reason:d};
+      execution={code:write?'lifecycle':'response',text:write?'Config write, immediate readback, map travel and process restart tested':'Default and instantiated-object reads exercised across the configuration lifecycle'};
+      meaning={code:p==='ServerName'||p==='MaxPlayers'?'observed':'source',text:d+'. '+limits};
+      conditions='Empty Linux private server. Configured values survived map travel and process restart; all original INI files and map restored. '+(p==='MaxPlayers'?'Live/A2S capacity changed immediately, then startup/travel options overrode it to six while the default remained five. ':cls==='xVoting.xVotingHandler'?'Live object changed immediately. Disabling both vote features removed the handler on the next map; later GETALL returned defaults only. ': 'Live object values also checked after map travel and restart. ')+(objects?'Inspect object labels; defaults are not proof that a handler exists. ':!write?'GET returns the configured class default, not necessarily an active value. ':'')+'Client admission, voting outcomes and perk progression were not exercised.';
+      effects={code:write?'change':'read',text:write?'Changes live objects and saves configuration. Changes can affect players; initialization and URL options can override values. Replace <value> using the documented limits.':'Read-only inspection; distinguishes configuration defaults from live objects.'};
+    }
+    if(context==='Properties: XWebAdmin.UTServerAdminSpectator'&&!setting&&!readout){use={code:'excluded',text:'WebAdmin implementation internals',reason:'This query inspects the WebAdmin spectator and inherited controller state; it is not a roster of connected players.'};meaning={code:'source',text:'Property belongs to the WebAdmin spectator/controller inheritance chain; empty-server response does not validate player behavior.'};}
+    if(context.startsWith('Script:')&&legacy==='Context-dependent; not live-tested'){execution={code:'source',text:'Script declaration found; Actor-to-engine WebAdmin dispatch traced in Linux and Windows binaries'};conditions='Ordinary WebAdmin commands use Level.ConsoleCommand -> engine Exec. The player-console route also traverses player/controller ScriptConsoleExec. This declaration alone does not bridge those routes; no successful WebAdmin invocation recorded.';}
+    if(['playerlist','listplayers','infoquery','getweaponstats','getping','getloss'].includes(command.toLowerCase())){
+      execution={code:'unconfirmed',text:'Exact invocation tested through WebAdmin; no new console response'};
+      conditions='Empty private server. A known read before each probe distinguished new output from the shared rolling buffer. Linux/Windows dispatch traces and script bodies inspected; player-console execution was not tested.';
+      use={code:'excluded',text:'No effective WebAdmin workflow',reason:'No usable response through the stock command bridge. Use the Players page for connected players.'};
+      effects={code:'read',text:'Only the inspected informational invocation was attempted; no cheat/debug activation requested.'};
+      meaning={code:'source',text:command.toLowerCase()==='getweaponstats'?'Published base script body is empty; an exec declaration does not guarantee output.':command.toLowerCase()==='infoquery'?'Player implementation has an additional debug-mode gate; that gate was not enabled.':'Player/admin/connection-context inspection; stock WebAdmin does not supply the same player-console dispatch context.'};
+    }
+    if(command.toLowerCase()==='namecount'){execution={code:'response',text:'Native command returned a name-table count through WebAdmin'};meaning={code:'observed',text:'Engine name-table allocation count, not a player count'};effects={code:'read',text:'Read-only native engine diagnostic'};use={code:'candidate',text:'Engine diagnostic reference',reason:'Useful for engine research; no routine per-instance administration purpose established.'};conditions='Empty private server; numeric response confirmed. No memory-pressure experiment.';}
+    if(command==='SOCKETS'){execution={code:'response',text:'Native network dispatcher returned its Connections header'};meaning={code:'source',text:'Connection diagnostic; empty-server response contained no connected-client rows'};conditions='Empty private server; connection rows, fields and populated-server output size unverified.';effects={code:'read',text:'Read-only connection listing; populated output may contain network identifiers.'};use={code:'candidate',text:'Connection diagnostic candidate',reason:'Needs a populated-server result and a useful privacy-aware presentation.'};}
     return {command,context,description,source:reference,execution,meaning,conditions,effects,use,
       eligibility:'Not certified: VAC status and default cheat flags do not prove whitelist eligibility or persistent perk progression.',
       insertable:use.code==='readout'||use.code==='control',responseRead:!!readInsert};
   }
-  function enrich(data){return {...data,meta:{...data.meta,evidenceSchema:2},records:[...data.records,...additions].map(classify)};}
+  function enrich(data){const seen=new Set();return {...data,meta:{...data.meta,evidenceSchema:3,configLifecycleSettings:validation.settings.length},records:[...data.records,...additions].filter(r=>{const key=r[0].toLowerCase();if(seen.has(key)&&/^get(?:all)? /i.test(r[0]))return false;seen.add(key);return true;}).map(classify)};}
   const api={enrich,classify,presets};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.ModernAdmin.commandEvidence=api;
 })();

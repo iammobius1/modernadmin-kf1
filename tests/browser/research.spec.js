@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const {test,expect}=require('@playwright/test');
 test('catalog separates execution, meaning and product use without promoting research',async({page,request})=>{
- await ready(page,'console');await page.locator('#catalog-summary').click();await expect(page.locator('#catalog-results tr')).toHaveCount(15);
+ await ready(page,'console');await page.locator('#catalog-summary').click();await expect(page.locator('#catalog-results tr')).toHaveCount(20);
  await page.locator('#catalog-scope').selectOption('candidate');await page.locator('#catalog-execution').selectOption('response');await page.locator('#catalog-meaning').selectOption('unknown');await page.locator('#catalog-search').fill('bUsedCheats');
  await expect(page.locator('#catalog-results')).toContainText('ONLY class defaults');await expect(page.locator('#catalog-results')).toContainText('Purpose suggested');await expect(page.locator('#catalog-results button')).toHaveCount(0);
  await page.locator('#catalog-search').fill('');await page.locator('#catalog-scope').selectOption('control');await page.locator('#catalog-execution').selectOption('lifecycle');await page.locator('#catalog-meaning').selectOption('observed');
- await expect(page.locator('#catalog-results tr')).toHaveCount(2);await expect(page.locator('#catalog-results')).toContainText('Reboot persistence');await page.locator('#catalog-results button').first().click();expect(await writes(request)).toHaveLength(0);
+ await expect(page.locator('#catalog-results tr')).toHaveCount(8);await expect(page.locator('#catalog-results')).toContainText('Reboot persistence');await page.locator('#catalog-results button').first().click();expect(await writes(request)).toHaveLength(0);
  expect(await page.locator('#command-preset').textContent()).not.toContain('bUsedCheats');
 });
 test.beforeEach(async({request})=>request.post('/__reset',{form:{friendly:'1'}}));
@@ -34,10 +34,17 @@ test('readable output is optional, persistent and text-safe',async({page})=>{
 });
 for(const mode of ['chat','command'])test('console remembers '+mode+' across a fresh load',async({page})=>{await ready(page,'console');await page.locator('#console-mode').selectOption(mode);await page.reload();await expect(page.locator('#connection')).toHaveText('Connected');await page.evaluate(()=>ModernAdmin.admin.navigate('console'));await expect(page.locator('#console-mode')).toHaveValue(mode);});
 test('catalog includes all research, disables excluded entries and inserts verified reads without sending',async({page,request})=>{
-  await ready(page,'console');await expect(page.locator('#catalog-summary')).toContainText('1323');await page.locator('#catalog-summary').click();await page.locator('#catalog-scope').selectOption('all');await page.locator('#catalog-search').fill('EnableCheats');await expect(page.locator('#catalog-results')).toContainText('Excluded');await expect(page.locator('#catalog-results button')).toHaveCount(0);
-  await page.locator('#catalog-search').fill('getall KFMod.KFGameType GameDifficulty');await page.locator('#catalog-results button').first().click();await expect(page.locator('#console-input')).toHaveValue('getall KFMod.KFGameType GameDifficulty');expect(await writes(request)).toHaveLength(0);expect(await page.locator('#command-preset option').count()).toBe(16);
+  await ready(page,'console');await expect(page.locator('#catalog-summary')).toContainText('1378');await page.locator('#catalog-summary').click();await page.locator('#catalog-scope').selectOption('all');await page.locator('#catalog-search').fill('EnableCheats');await expect(page.locator('#catalog-results')).toContainText('Excluded');await expect(page.locator('#catalog-results button')).toHaveCount(0);
+  await page.locator('#catalog-search').fill('getall KFMod.KFGameType GameDifficulty');await page.locator('#catalog-results button').first().click();await expect(page.locator('#console-input')).toHaveValue('getall KFMod.KFGameType GameDifficulty');expect(await writes(request)).toHaveLength(0);expect(await page.locator('#command-preset option').count()).toBe(83);
 });
 test('query builder accepts explicit reads and rejects command separators',async({page,request})=>{
   await ready(page,'console');await page.locator('#catalog-summary').click();await page.locator('#research-query summary').click();await page.locator('#query-class').fill('KFMod.KFGameType');await page.locator('#query-property').fill('GameDifficulty');await page.locator('#build-query').click();await expect(page.locator('#console-input')).toHaveValue('getall KFMod.KFGameType GameDifficulty');await page.locator('#query-property').fill('GameDifficulty; quit');await page.locator('#build-query').click();await expect(page.locator('#notice')).toContainText('no command separators');expect(await writes(request)).toHaveLength(0);
+});
+test('validated config templates explain overrides and insert without a server write',async({page,request})=>{
+ await ready(page,'console');await page.locator('#catalog-summary').click();await page.locator('#catalog-search').fill('set KFMod.KFGameType MaxPlayers');
+ await expect(page.locator('#catalog-results')).toContainText('overrode it to six');await expect(page.locator('#catalog-results')).toContainText('1-6');
+ await page.locator('#catalog-results button').click();await expect(page.locator('#console-input')).toHaveValue('set KFMod.KFGameType MaxPlayers <value>');expect(await writes(request)).toHaveLength(0);
+ await page.locator('#catalog-search').fill('getall xVoting.xVotingHandler bMapVote');await expect(page.locator('#catalog-results')).toContainText('defaults only');
+ await page.locator('#catalog-search').fill('pause');await expect(page.locator('#catalog-results')).toContainText('bAdminCanPause=False');
 });
 test('all rendered action buttons have tooltip descriptions across core pages',async({page})=>{await ready(page);for(const route of ['console','current_players','current_bots','current_mutators','defaultsframe','defaults_rules','defaults_ippolicy','defaults_votinggameconfig','admins_account','history','appearance']){await page.evaluate(r=>ModernAdmin.admin.navigate(r),route);await expect.poll(()=>page.locator('button:visible,input[type=submit]:visible,input[type=reset]:visible').evaluateAll(nodes=>nodes.filter(n=>!n.title||n.title.length<12).map(n=>n.name||n.id||n.textContent))).toEqual([]);}});

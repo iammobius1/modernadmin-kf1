@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.7.0-dev - unreleased
+## 0.8.0-dev - unreleased
+
+- Validated 21 config/globalconfig properties with immediate readback, normal map travel and process
+  restart, restoring original INI files and map after private-server trials.
+- Confirmed Summer/Halloween collections, stock chat, pause/unpause and the WebAdmin pause-gate bypass.
+- Expanded operator suggestions from 15 to 82; retained 1,378 catalog records with explicit lifecycle
+  limits, URL precedence, default/live distinctions and absent voting-handler observations.
+- Traced Linux server and Windows client command dispatch; tested eight informational invocations
+  and separated 226 WebAdmin spectator property reads from real-player administration.
+- Added a sanitized command validation ledger and evidence regression tests.
+
+## 0.7.0-dev
 
 - Separated command execution evidence, semantic evidence, tested conditions, effects and WebAdmin usefulness.
 - Retained the complete research inventory while limiting normal suggestions/Insert to 13 useful readouts

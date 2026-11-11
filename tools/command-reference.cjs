@@ -28,15 +28,16 @@ perk progression are not certified. VAC status and a false class-default cheats 
 
 ${Object.entries(counts).map(([key,value])=>'- '+key+': '+value).join('\n')}
 
-The 13 useful readouts are the eleven match diagnostics plus configured and active seasonal appearance.
-The two promoted controls are regular/Christmas appearance, whose write/readback and normal-map-travel
-round trip were exercised. Summer/Halloween variants, SAY and PAUSE retain distinct implementation-only
-evidence here; existing stock UI workflows are not removed by this catalog classification.
+The current operator list has 55 readouts and 27 controls: existing diagnostics, all four
+seasonal variants, stock SAY/PAUSE, and GET/GETALL/SET forms for 21 configuration properties.
+The configuration writes were checked immediately, across map travel, and across process restart.
+See [the validation ledger](COMMAND-VALIDATION.md) for actual effects, routing evidence,
+URL precedence, absent voting-handler instances and the remaining client-test boundaries.
 
-All 1,317 original research entries are retained, with six explicit control/candidate invocations added
-for comparison. The former 717 small response-tested read queries remain research evidence; they no
-longer all populate autocomplete or receive Insert buttons. The query builder is a separate, collapsed
-research tool. Syntax validation is not a claim of useful meaning, acceptable cost or nonsensitive output.
+All 1,317 original research entries remain represented. Additional exact invocations bring the
+catalog to 1,378 records. WebAdmin spectator internals are separated from useful player/server
+readouts. The query builder remains a separate, collapsed research tool; syntactically valid
+queries are not automatically useful or inexpensive.
 
 ## Promotion criteria
 
@@ -61,8 +62,8 @@ argument space are not exhaustively verified by this inventory.
 
 Published [KF1 scripts](https://github.com/InsultingPros/KillingFloor) and the installed binary informed
 the audit. The [stock WebAdmin handler](https://github.com/InsultingPros/KillingFloor/blob/main/XWebAdmin/Classes/xWebQueryCurrent.uc)
-has its own routing and privilege checks. Only audited read probes were used for the broad command
-sweep. The seasonal lifecycle evidence comes from earlier authorized trials, not new mutation tests.
+has its own routing and privilege checks. The broad original sweep used audited read probes. The new authorized private trials also exercised
+21 config/globalconfig properties, stock pause/chat and Summer/Halloween map changes.
 OBJ CLASSES/LINKERS returned large dumps and slowed the shared log; they remain unsuitable for routine
 use. MEM returned no confirmed reply; MEMSTAT reported unavailable. No game packages or binaries were changed.
 

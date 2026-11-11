@@ -115,6 +115,20 @@ two lifecycle-tested controls, twelve handler pages and eleven diagnostic readin
 errors were observed. The empty private instance was restarted and returned to KF-Deck16; INI bytes
 were unchanged and the three public instances retained their identities, PIDs and start times.
 
+The 0.8 validation pass exercised 21 config/globalconfig settings through immediate readback, normal
+map travel and process restart. All original INI files and the original map were restored; public
+container identities/PIDs/start times and the native executable remained unchanged. Four seasonal
+variants now have active-collection readback across map travel. Stock PAUSE set/cleared Level.Pauser,
+including with bAdminCanPause=False; SAY appeared in the shared buffer. Eight exact informational
+invocations were probed. Linux server and Windows client dispatch paths were statically inspected.
+See [the validation ledger](COMMAND-VALIDATION.md) for the tested conditions and remaining boundaries.
+
+The 0.8 UI passed 104 targeted Chromium/Firefox browser cases, 50 Windows unit tests (two Unix-only
+skips), and all 52 unit tests under Linux. Both browsers also checked the final deployed UI checksum,
+82 operator presets, 1,378 records, evidence filters, twelve real handler pages and all eleven
+diagnostic readings without JavaScript errors. Synthetic community screenshots were regenerated.
+The entire browser suite was not rerun for this catalog-focused change.
+
 ## Automated coverage
 
 Installer tests cover plan-without-write, install/restore, upgrades, backup corruption, foreign
@@ -135,8 +149,8 @@ all configuration combinations require a separately authorized acceptance enviro
 
 1. Test restricted accounts, including advanced users/groups on a server that already enables
    those handlers. Confirm forbidden actions remain forbidden.
-2. Exercise Summer/Halloween settings and actual client visuals; Christmas/regular readback
-   across normal map travel has been verified.
+2. Check actual client visuals for seasonal settings; all four active collections have now been
+   verified across normal map travel.
 3. Test concurrent administrators and shared-console ambiguity.
 4. With a real Steam client, earn an eligible perk statistic, reconnect/relaunch, and confirm
    progress persists. Check browser eligibility separately from the A2S VAC flag.

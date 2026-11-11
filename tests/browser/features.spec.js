@@ -70,8 +70,8 @@ async function writes(request) { return (await (await request.get('/__state')).j
 for (const route of ['current_game', 'current_players', 'current_mutators', 'current_bots', 'defaultsframe', 'defaults_maps', 'defaults_rules', 'defaults_ippolicy', 'defaults_votinggameconfig', 'adminsframe', 'admins_account', 'users_add', 'users_browse', 'users_edit', 'users_groups', 'users_mgroups', 'groups_add', 'groups_browse', 'groups_edit']) {
   test(`stock feature ${route} is available in the modern shell`, async ({ page, request }) => {
     await ready(page); await navigate(page, route);
-    await expect(page.locator('#admin-section')).toBeVisible();
-    await expect(page.locator('#section-content')).not.toBeEmpty();
+    await expect(page.locator(route==='current_game'?'#game-section':'#admin-section')).toBeVisible();
+    if(route!=='current_game')await expect(page.locator('#section-content')).not.toBeEmpty();
     expect(await writes(request)).toHaveLength(0);
     expect(page.url()).toContain('/ServerAdmin/');
   });
@@ -129,7 +129,9 @@ test('sanitizer drops scripts, media, handlers, foreign form targets and DOM-clo
 });
 test('autorefresh updates values without page navigation, preserves map draft and records bounded local samples', async ({ page, request }) => {
   await ready(page); await page.clock.install();
+  await navigate(page,'current_game');
   await page.locator('#remember-history').check(); await page.locator('#map-select').selectOption('KF-Farm');
+  await navigate(page,'overview');
   await page.locator('#auto-refresh').selectOption('5'); await page.locator('h1').click();
   await request.post('/__players', { form: { count: '4' } });
   await page.clock.runFor(5100); await expect(page.locator('#player-count')).toHaveText('4');
@@ -170,6 +172,7 @@ test('HTTP auth failure is visible and disables mutation controls', async ({ pag
 });
 test('mutation transport failure is not automatically retried', async ({ page, request }) => {
   await ready(page); let attempts = 0;
+  await navigate(page,'current_game');
   await page.route('**/ServerAdmin/current_game', r => { if (r.request().method() === 'POST') { attempts++; return r.abort(); } return r.continue(); });
   await page.locator('#change-map').click(); await page.locator('#confirm-map').click();
   await expect(page.locator('#notice')).toHaveAttribute('data-error', 'true'); expect(attempts).toBe(1); expect(await writes(request)).toHaveLength(0);

@@ -15,7 +15,11 @@ ASCII output. Handler responses use their declared charset, with Windows-1252 as
 
 - `src/rootframe.html`, `styles.css`, `admin.css`: responsive shell and form presentation.
 - `src/app.js`: requests, overview, map travel, seasonal settings and shared action lock.
-- `src/admin.js`: stock form adapter, navigation, console, refresh and local history.
+- `src/admin.js`: stock form adapter, navigation, refresh and count history.
+- `src/panels.js`: reconstruct compact forms, bot rosters, mutator groups and rotation layouts.
+- `src/console.js`: command suggestions, reference, filtering and transient command recall.
+- `src/history.js`: bounded opt-in match/player observations and optional game clock.
+- `src/themes.js`: color presets, custom colors and WCAG contrast calculations.
 - `tools/build.cjs`: deterministic template and checksum manifest.
 - `tools/install.cjs`: optional filesystem installer with verified backup and restore.
 - `tools/preview.cjs`: local synthetic fixtures; never a production backend.
@@ -70,8 +74,15 @@ active collection. Normal `current_game` map travel applies the setting without 
 Other game modifications or event selection can affect what actually spawns.
 
 Map names are taken verbatim from the handler's options, preserving Linux filename case.
-The overview map control does not manufacture travel URLs or alter the game type; the separate
-stock game form exposes the original game-type controls.
+Game & map stages selections locally. Stock `SwitchGameType` only previews the configuration
+and map list; it does not travel. The final action uses `SwitchMap` for the current type or
+`SwitchGameTypeAndMap` when changing type, issuing one travel request. If an optional seasonal
+change is selected, it is set and read back first. Failure stops travel; the already-saved
+seasonal setting is not automatically rolled back after an uncertain travel response.
+
+Forms no longer retain the stock decorative table layouts. The adapter extracts labeled controls
+into grids, groups radio choices by their original name, preserves independent checkboxes, and
+retains actual data tables where appropriate. Error pages become a single structured message.
 
 ## Background refresh and browser history
 
@@ -80,12 +91,17 @@ values and the active player/console view without a document reload. Intervals a
 60 seconds. Polling pauses while hidden, editing, confirming, or performing another action.
 Failures back off up to 60 seconds. It does not repeatedly submit console setting commands.
 
-History is independently opt-in: timestamp, map and scoreboard count only. Samples are capped
-at 300 and expire after seven days when loaded or sampled. It is an observation history while
-this browser is open, not continuous server telemetry. No identities, credentials, commands,
-chat or form values are persisted. Browser origin plus WebAdmin path scopes storage; distinct
-tunnel ports have distinct histories. Storage failure falls back to memory; a clear button is
-provided. Turning recording off stops collection; use Clear to remove previous samples.
+Count history is opt-in (300 samples/seven days). Match history is a separate opt-in that records
+display names, selected statistics and observation events, bounded to 100 sessions/seven days.
+Optional game-clock sampling uses a fixed read-only console query at most once per 30 seconds
+per map. No setters run during refresh. See [HISTORY.md](HISTORY.md) for exact fields, sources,
+limits and ambiguity. Browser origin plus WebAdmin path scopes storage; distinct tunnel ports
+have distinct histories. Storage failure falls back to memory. Turning recording off stops
+collection; Clear removes previous count and match records.
+
+Theme colors are validated against derived panel/input/button colors: normal text at least 4.5:1,
+control boundaries/focus at least 3:1. Custom combinations failing checks cannot be applied.
+Console completion only inserts text; sending remains a separate explicit action.
 
 ## Boundaries and limitations
 

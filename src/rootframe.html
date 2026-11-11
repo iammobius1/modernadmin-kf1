@@ -26,13 +26,14 @@
         <a href="#defaultsframe" data-view="defaultsframe">Configuration &amp; maps</a>
         <a href="#adminsframe" data-view="adminsframe">Administrators</a>
         <a href="#history" data-view="history">Local history</a>
+        <a href="#appearance" data-view="appearance">Appearance</a>
       </nav>
       <div class="stock-links"><button id="restart-level" class="secondary" type="button">Restart level</button></div>
-      <p class="sidebar-note">One instance. Served by the game.<br>ModernAdmin 0.2</p>
+      <p class="sidebar-note">ModernAdmin 0.3</p>
     </aside>
     <main id="overview">
       <div class="page-heading">
-        <div><p class="eyebrow">KILLING FLOOR / LIVE SESSION</p><h1>At your command.</h1><p class="muted">Maps, players and the next wave of trouble.</p></div>
+        <div><h1 id="page-title">Overview</h1><p id="page-description" class="muted">Current map, connected players and the latest scoreboard.</p></div>
         <button id="refresh" class="secondary" type="button">Refresh session</button>
       </div>
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
@@ -48,24 +49,32 @@
         <article><p class="eyebrow">PLAYERS IN SCOREBOARD</p><h2 id="player-count">Unknown</h2><p class="muted">Not a slot or spectator count</p></article>
         <article><p class="eyebrow">LAST REFRESH</p><h2 id="updated">Not yet</h2><p class="muted">Latest successful session refresh</p></article>
       </section>
+      <section class="panel scoreboard" aria-labelledby="scoreboard-heading">
+        <h2 id="scoreboard-heading">Scoreboard</h2>
+        <div class="table-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col">Kills</th><th scope="col">Deaths</th><th scope="col">Suicides</th></tr></thead><tbody id="players"><tr><td colspan="4">Waiting for server.</td></tr></tbody></table></div>
+      </section>
+      </div>
+      <div id="game-section" hidden>
       <div class="control-grid">
         <section id="map-controls" class="panel">
-          <div class="panel-heading"><span class="number">01</span><h2>Change the scenery</h2></div>
-          <p class="muted">Switching maps ends the current match for everyone.</p>
+          <h2>Next session</h2>
           <form id="map-form">
+            <label for="game-select">Game type</label>
+            <select id="game-select" disabled></select>
             <label for="map-search">Find a map</label>
             <input id="map-search" type="search" placeholder="Search installed map rotation" autocomplete="off">
             <label for="map-select">Destination</label>
             <select id="map-select" disabled><option>Loading maps</option></select>
-            <p class="field-note">Uses the server's available map list and preserves its current game type and mutators.</p>
-            <button id="change-map" type="submit" disabled>Change map</button>
+            <p class="field-note">Stage all selections, then load once. Changing the game type refreshes its available maps without ending the current match.</p>
+            <button id="change-map" type="submit" disabled>Load next session</button>
           </form>
         </section>
         <section id="zed-controls" class="panel">
-          <div class="panel-heading"><span class="number">02</span><h2>Dress for the occasion</h2></div>
-          <p class="muted">Choose a seasonal theme for the next map. The current match keeps its existing zeds.</p>
+          <h2>Zed appearance</h2>
+          <p class="muted">Optionally save a seasonal setting before loading the next session.</p>
           <dl class="theme-state"><div><dt>Active collection</dt><dd id="active-theme">Not checked</dd></div><div><dt>Next-map setting</dt><dd id="next-theme">Not checked</dd></div></dl>
-          <form id="theme-form">
+          <div id="theme-form">
+            <label class="check-label"><input id="include-theme" type="checkbox"> Apply appearance with this session</label>
             <label for="theme-select">Next-map appearance</label>
             <select id="theme-select">
               <option value="ET_None">Regular</option>
@@ -73,15 +82,11 @@
               <option value="ET_HillbillyHorror">Halloween</option>
               <option value="ET_TwistedChristmas">Christmas</option>
             </select>
-            <div class="actions"><button id="save-theme" type="submit" disabled>Save for next map</button><button id="read-theme" type="button" class="secondary" disabled>Read settings</button></div>
-            <p class="field-note">Requires console and game-setting privileges. Saving does not change maps or restart the server.</p>
-          </form>
+            <button id="read-theme" type="button" class="secondary" disabled>Read current settings</button>
+            <p class="field-note">Unchecked: preserve the server setting. If the appearance cannot be verified, the session will not load.</p>
+          </div>
         </section>
       </div>
-      <section class="panel scoreboard" aria-labelledby="scoreboard-heading">
-        <div class="panel-heading"><span class="number">03</span><h2 id="scoreboard-heading">On the ground</h2></div>
-        <div class="table-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col">Kills</th><th scope="col">Deaths</th><th scope="col">Suicides</th></tr></thead><tbody id="players"><tr><td colspan="4">Waiting for server.</td></tr></tbody></table></div>
-      </section>
       </div>
       <section id="admin-section" class="panel" hidden>
         <h2 id="section-title">Administration</h2>
@@ -90,26 +95,36 @@
         <div id="section-content" class="native-content"></div>
       </section>
       <section id="console-section" class="panel" hidden>
-        <h2>Console &amp; chat</h2><p class="muted">The server's recent output. Console commands can change game settings; review them before sending.</p>
+        <div class="console-toolbar"><label for="console-filter">Filter output</label><input id="console-filter" type="search" placeholder="Find text in recent output"><button id="console-refresh" type="button" class="secondary">Refresh output</button></div>
         <pre id="console-output" class="console-output" tabindex="0" aria-label="Recent console output"></pre>
-        <form id="console-form"><label for="console-mode">Send as</label><select id="console-mode"><option value="chat">Chat announcement</option><option value="command">Console command</option></select><label for="console-input">Message or command</label><input id="console-input" type="text" maxlength="200" autocomplete="off"><div class="actions"><button type="submit">Send</button><button type="button" id="console-refresh" class="secondary">Refresh output</button></div></form>
+        <form id="console-form"><div class="console-entry"><select id="console-mode" aria-label="Send as"><option value="chat">Chat announcement</option><option value="command">Console command</option></select><div class="command-input"><input id="console-input" aria-label="Message or command" type="text" maxlength="200" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="command-suggestions" aria-expanded="false"><div id="command-suggestions" role="listbox" hidden></div></div><button type="submit">Send</button></div></form>
+        <div id="command-library" hidden><label for="command-preset">Command reference</label><select id="command-preset"><option value="">Choose a command to insert...</option></select><p id="command-help" class="field-note">Type to filter suggestions. Arrow keys select, Tab inserts, Escape closes. Selection never executes a command.</p></div>
         <p class="field-note">Chat, commands and console output are never saved in browser history by ModernAdmin.</p>
       </section>
       <section id="history-section" class="panel" hidden>
-        <h2>Activity on this browser</h2><p class="muted">Optional local samples of map and scoreboard count. This is not a server audit log. No player identities, chat, commands, passwords or form values are stored.</p>
+        <label class="check-label"><input id="remember-matches" type="checkbox"> Record match observations and player names on this browser</label>
+        <label class="check-label"><input id="sample-game-clock" type="checkbox"> Include game clock (read-only console query, at most every 30 seconds)</label>
+        <p class="muted">While this tab observes the server: map sessions, join/leave sightings, last-seen kills, deaths, score and ping when available. Times are observation times; last scores are not guaranteed final scores. No IPs, account IDs, credentials or chat are stored.</p>
+        <div class="history-toolbar"><button id="export-history" class="secondary" type="button">Export JSON</button><button id="clear-history" class="secondary" type="button">Clear local history</button><span id="match-storage" class="field-note"></span></div>
+        <div id="match-list"></div>
+        <details><summary>Player-count samples</summary>
         <div id="history-chart" role="img" aria-label="Recent scoreboard counts"></div>
         <p id="history-storage" class="field-note"></p>
-        <button id="clear-history" class="secondary" type="button">Clear local history</button>
         <div class="table-scroll"><table><thead><tr><th>Time</th><th>Map</th><th>Players</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+        </details>
+      </section>
+      <section id="appearance-section" class="panel" hidden>
+        <form id="appearance-form"><div class="field-grid"><label>Theme<select id="color-preset"><option value="blood">Killing Floor - black &amp; red</option><option value="light">Light</option><option value="contrast">High contrast</option><option value="custom">Custom</option></select></label><label>Background<input id="color-bg" type="color" value="#100b0d"></label><label>Foreground<input id="color-ink" type="color" value="#f4edef"></label><label>Accent<input id="color-accent" type="color" value="#ff6575"></label></div><p id="color-report" role="status"></p><button id="apply-colors" type="submit">Apply theme</button></form>
+        <p class="field-note">Saved on this browser. Text must meet 4.5:1 contrast; control boundaries and focus indicators meet 3:1. Invalid combinations are rejected.</p>
       </section>
       <footer>ModernAdmin KF1 &middot; GPL-3.0-only <span>Served by Killing Floor</span></footer>
     </main>
   </div>
   <dialog id="confirmation">
     <form method="dialog">
-      <p class="eyebrow">CHANGE MAP</p><h2>End this match?</h2>
+      <h2>Load next session?</h2>
       <p id="confirmation-text"></p>
-      <div class="actions"><button value="cancel" class="secondary">Keep playing</button><button value="confirm" id="confirm-map">Change map now</button></div>
+      <div class="actions"><button value="cancel" class="secondary">Keep playing</button><button value="confirm" id="confirm-map">Load session now</button></div>
     </form>
   </dialog>
   <noscript><p class="notice">ModernAdmin needs JavaScript. <a href="currentframe">Open the original administration pages.</a></p></noscript>

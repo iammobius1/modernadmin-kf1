@@ -15,7 +15,7 @@
   base.pathname = base.pathname.replace(/\/rootframe(?:\.htm)?\/?$/i, "/");
   if (!base.pathname.endsWith("/")) base.pathname += "/";
   const endpoint = (route) => new URL(route, base);
-  const state = { maps: [], gameType: "", busy: false, ready: false, pendingMap: null };
+  const state = { maps: [], gameType: "", busy: false, ready: false, pendingMap: null, gameDraft: false, roster: [] };
   for (const link of document.querySelectorAll("[data-route]")) link.href = endpoint(link.dataset.route);
 
   function notice(message, error = false) {
@@ -30,16 +30,18 @@
     const blocked = state.busy || !state.ready;
     $("refresh").disabled = state.busy;
     $("map-select").disabled = blocked;
+    $("game-select").disabled = blocked || !state.gameTypes?.length;
     $("change-map").disabled = blocked || !$("map-select").value;
-    const unsupported = state.gameType.toLowerCase() !== "kfmod.kfgametype";
-    for (const id of ["read-theme", "save-theme", "theme-select"]) $(id).disabled = blocked || unsupported;
+    const unsupported = ($("game-select").value || state.gameType).toLowerCase() !== "kfmod.kfgametype";
+    for (const id of ["read-theme", "include-theme", "theme-select"]) $(id).disabled = blocked || unsupported;
+    if (unsupported) $("include-theme").checked = false;
   }
   async function action(fn) {
     if (state.busy) return;
     state.busy = true; controls();
     try { await fn(); }
     catch (error) { notice(error.message, true); }
-    finally { state.busy = false; controls(); }
+    finally { state.busy = false; controls(); document.dispatchEvent(new Event("modernadmin:idle")); }
   }
   async function request(route, form) {
     const abort = new AbortController();
@@ -72,9 +74,11 @@
     const matches = state.maps.filter((map) => map.label.toLowerCase().includes(search));
     $("map-select").replaceChildren(...matches.map((map) => new Option(map.label, map.value)));
     if (matches.some((map) => map.value === previous)) $("map-select").value = previous;
+    else if(matches.some(map=>map.selected)) $("map-select").value = matches.find(map=>map.selected).value;
     controls();
   }
   function renderPlayers(doc) {
+    state.roster = [];
     const table = Array.from(doc.querySelectorAll("table")).find((table) => {
       const row = table.rows[0];
       return row && Array.from(row.cells).some((cell) => cell.textContent.trim().toLowerCase() === "player name");
@@ -88,6 +92,12 @@
         const source = Array.from(table.rows).slice(1).filter((row) => row.cells.length === headers.length);
         count = source.length;
         for (const row of source) {
+          const stats = {};
+          for (const metric of ["kills", "deaths", "suicides", "team kills", "score", "money", "ping"]) {
+            const i = headers.indexOf(metric), raw = i >= 0 ? row.cells[i].textContent.trim() : "";
+            if (raw !== "" && Number.isFinite(Number(raw))) stats[metric] = Number(raw);
+          }
+          state.roster.push({ name: row.cells[indexes[0]].textContent.trim().slice(0, 128), stats });
           const tr = document.createElement("tr");
           for (const index of indexes) { const td = document.createElement("td"); td.textContent = row.cells[index].textContent; tr.append(td); }
           rows.push(tr);
@@ -111,21 +121,28 @@
       if (!mapSelect || !doc.querySelector('[name="SwitchMap"]')) {
         throw new Error("Expected stock map controls were not found. Your account may lack privileges, or this WebAdmin version is unsupported. Use the original pages.");
       }
-      state.maps = options(mapSelect).filter((map) => map.value && !/[?\r\n]/.test(map.value));
+      const serverMaps = options(mapSelect).filter((map) => map.value && !/[?\r\n]/.test(map.value));
       state.gameType = gameSelect?.value || "";
-      const current = state.maps.find((map) => map.selected);
+      state.gameTypes = gameSelect ? options(gameSelect) : [];
+      if (!state.gameDraft) {
+        state.maps = serverMaps;
+        $("game-select").replaceChildren(...state.gameTypes.map(g => new Option(g.label, g.value, g.selected, g.selected)));
+      }
+      const current = serverMaps.find((map) => map.selected);
       $("current-map").textContent = current?.label || "Unknown";
       $("game-type").textContent = gameSelect?.selectedOptions[0]?.textContent || "Current game type";
       renderPlayers(doc); renderMaps();
       $("updated").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       state.ready = true; connection("Connected", "online");
-      document.dispatchEvent(new CustomEvent("modernadmin:sample", { detail: { map: current?.label || "Unknown", players: Number.isFinite(Number($("player-count").textContent)) ? Number($("player-count").textContent) : null } }));
+      const sample = { map: current?.label || "Unknown", gameType: state.gameType, roster: state.roster, players: Number.isFinite(Number($("player-count").textContent)) ? Number($("player-count").textContent) : null };
+      document.dispatchEvent(new CustomEvent("modernadmin:sample", { detail: sample }));
+      if (window.ModernAdmin.history?.enabled()) await window.ModernAdmin.history.observe(sample);
       if (state.pendingMap && current?.value.toLowerCase() === state.pendingMap.toLowerCase()) {
         notice(`Map loaded: ${current.label}. Read settings to check the active zed collection.`); state.pendingMap = null;
       } else if (state.pendingMap) {
         notice("The requested map has not been confirmed. Wait for the transition and refresh again; check the original console if it does not load.", true);
       } else if (!background) notice("");
-    } catch (error) { state.ready = false; connection("Unavailable", "error"); throw error; }
+    } catch (error) { state.ready = false; window.ModernAdmin.history?.gap(); connection("Unavailable", "error"); throw error; }
   }
   async function command(text) {
     // Only callers with fixed commands / enumerated values may use this transport.
@@ -168,26 +185,26 @@
   $("refresh").addEventListener("click", () => action(() => refresh()));
   $("map-search").addEventListener("input", renderMaps);
   $("read-theme").addEventListener("click", () => action(readThemes));
-  $("theme-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!state.ready || state.gameType.toLowerCase() !== "kfmod.kfgametype") return;
-    const chosen = $("theme-select").value;
-    if (!Object.hasOwn(themes, chosen)) return;
-    action(async () => {
-      notice("Saving next-map appearance...");
-      $("next-theme").textContent = "Unconfirmed";
-      await command(`set KFMod.KFGameType SpecialEventType ${chosen}`);
-      const actual = await readNextTheme();
-      if (actual !== chosen) throw new Error("The server readback does not match the requested theme. Check the original console; the change is unconfirmed.");
-      notice(`${themes[actual]} selected for the next map. The current match has not been restarted.`);
-    });
-  });
+  for (const id of ["map-select", "include-theme", "theme-select"]) $(id).addEventListener("change", () => { state.gameDraft = true; });
+  $("game-select").addEventListener("change", () => action(async () => {
+    state.gameDraft = true;
+    const value = $("game-select").value;
+    state.ready = false; controls();
+    // Stock SwitchGameType selects a preview configuration; it does NOT travel.
+    let doc;
+    try { doc = await request("current_game", { GameTypeSelect: value, SwitchGameType: "Switch" }); }
+    catch(error) { state.gameDraft = false; throw error; }
+    const maps = doc.querySelector('select[name="MapSelect"]');
+    if (!maps) { state.ready = false; state.gameDraft = false; throw Error("Could not load maps for this game type. Refresh before applying."); }
+    state.maps = options(maps).filter(m => m.value && !/[?\r\n]/.test(m.value)); state.ready = true; renderMaps();
+    notice("Game type staged. Select its map, then load the session once.");
+  }));
   $("map-form").addEventListener("submit", (event) => {
     event.preventDefault();
     if (!state.ready || state.busy) return;
     const map = state.maps.find((item) => item.value === $("map-select").value);
     if (!map) return;
-    $("confirmation-text").textContent = `Switch to ${map.label}? This ends the current match for all connected players.`;
+    $("confirmation-text").textContent = `Load ${map.label} with ${$("game-select").selectedOptions[0]?.textContent || state.gameType}${$("include-theme").checked ? " and " + themes[$("theme-select").value] + " zeds" : ""}? This ends the current match for all connected players.`;
     $("confirmation").returnValue = "cancel";
     $("confirmation").showModal();
   });
@@ -196,15 +213,26 @@
     const map = state.maps.find((item) => item.value === $("map-select").value);
     if (!map || !state.ready) return;
     action(async () => {
+      if ($("include-theme").checked) {
+        const chosen = $("theme-select").value;
+        if (!Object.hasOwn(themes, chosen)) throw Error("Unsupported appearance.");
+        $("next-theme").textContent = "Unconfirmed";
+        await command(`set KFMod.KFGameType SpecialEventType ${chosen}`);
+        if (await readNextTheme() !== chosen) throw Error("Appearance unconfirmed; session was not loaded. Inspect the console before retrying.");
+      }
       state.pendingMap = map.value;
       state.ready = false;
       $("active-theme").textContent = "Unknown until checked";
       connection("Map change requested", "busy");
       // Do not retry: even a lost response may have executed the travel request.
-      await request("current_game", { MapSelect: map.value, SwitchMap: "Switch" });
-      notice("Map-change request sent. Wait for the game to load, then refresh the session. This is not yet a confirmation of successful travel.");
+      const game = $("game-select").value || state.gameType;
+      const switchKey = game === state.gameType ? "SwitchMap" : "SwitchGameTypeAndMap";
+      document.dispatchEvent(new Event("modernadmin:travel"));
+      await request("current_game", { MapSelect: map.value, GameTypeSelect: game, [switchKey]: "Switch" });
+      state.gameDraft = false;
+      notice("Session-load request sent. Refresh after loading to verify. A lost response must not be retried automatically.");
     });
   });
-  window.ModernAdmin = { $, state, base, request, command, consoleText, refresh, action, notice, connection };
+  window.ModernAdmin = { $, state, base, request, command, consoleText, refresh, action, notice, connection, controls };
   action(() => refresh());
 })();

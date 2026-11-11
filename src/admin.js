@@ -7,7 +7,7 @@
     "defaultsframe", "defaults_menu", "defaults_maps", "defaults_rules", "defaults_ippolicy", "defaults_restart", "defaults_votinggameconfig", "server_restart",
     "adminsframe", "admins_menu", "admins_home", "admins_account", "users_add", "users_browse", "users_edit", "users_groups", "users_mgroups", "groups_add", "groups_browse", "groups_edit"
   ]);
-  let view = "overview", dirty = false, currentRoute = "", serial = 0, timer;
+  let view = "overview", dirty = false, currentRoute = "", serial = 0, navigationToken = 0, timer;
   const key = "modernadmin:v2:" + base.pathname;
   const days = 7 * 24 * 3600 * 1000;
   let prefs = { interval: 0, history: false }, samples = [], storageAvailable = true, failures = 0;
@@ -67,16 +67,42 @@
   function switchView(next) {
     view = next;
     $("overview-content").hidden = next !== "overview";
-    $("admin-section").hidden = ["overview", "console", "history"].includes(next);
+    $("game-section").hidden = next !== "current_game";
+    $("appearance-section").hidden = next !== "appearance";
+    $("admin-section").hidden = ["overview", "current_game", "console", "history", "appearance"].includes(next);
     $("console-section").hidden = next !== "console";
     $("history-section").hidden = next !== "history";
-    for (const link of document.querySelectorAll("[data-view]")) link.classList.toggle("active", link.dataset.view === next);
-    if (next === "history") renderHistory();
+    const category = next.startsWith("defaults") ? "defaultsframe" : /^(admins|users|groups)/.test(next) ? "adminsframe" : next;
+    for (const link of document.querySelectorAll("[data-view]")) link.classList.toggle("active", link.dataset.view === category);
+    const headings = {
+      overview: ["Overview", "Current map, connected players and the latest scoreboard."],
+      current_game: ["Game & map", "Stage the game type, map and optional zed appearance, then load the next session once."],
+      current_players: ["Players", "Inspect connected players, apply moderation actions and set the minimum player count."],
+      current_bots: ["Bots", "Add or remove bots by quantity, or manage individual bot selections."],
+      current_mutators: ["Mutators", "Stage independent selections and exclusive groups for the next session."],
+      defaultsframe: ["Configuration & maps", "Manage map rotations, gameplay settings, access policies and voting configurations."],
+      adminsframe: ["Administrators", "Manage accounts, group memberships and privileges supported by this server."],
+      console: ["Console & chat", "Read server output, send announcements and compose commands with suggestions."],
+      history: ["Local history", "Browse match observations, player timelines and scoreboard snapshots stored on this browser."],
+      appearance: ["Appearance", "Choose a theme or customize colors with checked text and control contrast."]
+    };
+    const [title, description] = headings[category] || ["Administration", "Review the server response and available actions."];
+    $("page-title").textContent = title; $("page-description").textContent = description;
+    notice("");
+    if (next === "history") { renderHistory(); M.history?.render(); }
   }
 
   // Reconstruct only inert, known HTML and standard form controls. Original scripts/styles,
   // event handlers, URL-bearing media and DOM IDs never enter the active document.
   function renderDocument(doc, destination, fromRoute) {
+    const bodyText = doc.body.textContent.replace(/\s+/g, " ").trim();
+    if (!doc.forms.length && /Page not found!|Access Denied|Insufficient privileges/i.test(bodyText)) {
+      const unavailable = /Page not found!/i.test(bodyText);
+      const box = M.panels.el("div", "", "empty-state");
+      box.append(M.panels.el("h2", unavailable ? "Feature unavailable" : "Access denied"));
+      box.append(M.panels.el("p", unavailable && /^(admins|users|groups)/.test(fromRoute) ? "This server uses basic administrator access. Advanced account and group management is not enabled in its stock WebAdmin configuration." : unavailable ? "This route is not exposed by the server's WebAdmin handler." : "Your administrator account does not have permission for this operation."));
+      destination.replaceChildren(box); return;
+    }
     const permitted = new Set("a p div span table thead tbody tfoot tr th td form input button select option optgroup textarea label fieldset legend ul ol li br hr strong b em i small h1 h2 h3 h4 pre code font center nobr dl dt dd".split(" "));
     const forbidden = new Set("script style iframe frame frameset object embed link meta base svg math img video audio source template".split(" "));
     const attrs = new Set("name value type checked selected disabled readonly multiple required size maxlength minlength min max step rows cols colspan rowspan title autocomplete".split(" "));
@@ -94,6 +120,8 @@
           try { out.dataset.route = routeString(routeURL(node.getAttribute("action") || from, from)); }
           catch { out.dataset.invalid = "true"; }
           out.addEventListener("submit", submitForm);
+          out.addEventListener("input", () => dirtyState(true));
+          out.addEventListener("change", () => dirtyState(true));
           out.addEventListener("reset", () => setTimeout(() => dirtyState(false), 0));
         }
         if (["input", "button", "select", "textarea"].includes(tag)) {
@@ -109,6 +137,7 @@
           if (tag === "input" && !["text", "password", "hidden", "checkbox", "radio", "submit", "reset", "button", "number", "email"].includes(out.type)) out.type = "text";
           if (tag === "input" && /password|passwd|rconpw|secret|token/i.test(out.name)) out.type = "password";
           out.autocomplete = "off";
+          M.panels.describe(node, out);
           const nearby = node.closest("td")?.previousElementSibling?.textContent.trim();
           out.setAttribute("aria-label", nearby || out.name || node.textContent.trim() || "Control");
           if (tag !== "button") {
@@ -134,6 +163,7 @@
     const result = document.createDocumentFragment();
     for (const child of doc.body.childNodes) result.append(copy(child));
     destination.replaceChildren(result);
+    M.panels.normalize(destination, fromRoute, destination.id === "section-menu");
   }
 
   async function submitForm(event) {
@@ -176,17 +206,14 @@
     }
     currentRoute = route;
     renderDocument(doc, $("section-content"), route);
-    if (/^(admins|users|groups)/.test(route) && /Page not found!/i.test(doc.body.textContent)) {
-      const explanation = document.createElement("p"); explanation.className = "notice";
-      explanation.textContent = "This server does not expose advanced account management. ModernAdmin preserves the existing access-control setup; these pages require the stock advanced administration handler.";
-      $("section-content").prepend(explanation);
-    }
   }
 
   async function navigate(next) {
-    if (state.busy) return;
+    const token=++navigationToken;
+    if (state.busy) await new Promise(resolve=>document.addEventListener("modernadmin:idle",resolve,{once:true}));
+    if(token!==navigationToken)return;
     if (dirty && !window.confirm("Discard unsaved form edits?")) return;
-    if (["overview", "history"].includes(next)) { dirtyState(false); switchView(next); return; }
+    if (["overview", "history", "appearance", "current_game"].includes(next)) { dirtyState(false); switchView(next); return; }
     if (next === "console") {
       dirtyState(false); switchView(next); await action(refreshConsole); return;
     }
@@ -212,7 +239,7 @@
     const text = await M.consoleText();
     const output = $("console-output");
     const bottom = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
-    output.textContent = text.trim();
+    M.consoleUI.setOutput(text.trim());
     if (bottom) output.scrollTop = output.scrollHeight;
   }
   $("console-refresh").addEventListener("click", () => action(refreshConsole));
@@ -224,6 +251,7 @@
     if (!isChat && !window.confirm("Execute this console command? It may change the running game or configuration.")) return;
     action(async () => {
       await M.command(isChat ? `say ${text}` : text);
+      M.consoleUI.sent(text, isChat);
       $("console-input").value = "";
       await refreshConsole(); notice("Sent. Review the console output for the result.");
     });
@@ -238,7 +266,7 @@
     timer = setTimeout(tick, Math.min(60000, prefs.interval * 1000 * 2 ** failures));
   }
   async function tick() {
-    const editing = document.activeElement?.matches("input,select,textarea") || dirty || !!document.querySelector("dialog[open]");
+    const editing = document.activeElement?.matches("input,select,textarea") || dirty || (view === "current_game" && state.gameDraft) || !!document.querySelector("dialog[open]");
     if (state.busy || document.hidden || editing) { schedule(); return; }
     await action(async () => {
       try {
@@ -251,7 +279,7 @@
     schedule();
   }
   document.addEventListener("visibilitychange", schedule);
-  window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", e => { if (dirty || state.gameDraft) { e.preventDefault(); e.returnValue = ""; } });
   renderHistory(); schedule();
   M.admin = { navigate, routeURL, isMutation, renderDocument, renderHistory };
 })();

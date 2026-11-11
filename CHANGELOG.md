@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0-dev - unreleased
+
+- Replaced decorative stock layouts with compact labeled forms, mutator groups and bot rosters.
+- Added page-specific headings and one structured message for unavailable/denied handlers.
+- Combined game/map/optional appearance changes into one session-load workflow.
+- Added command reference, keyboard completion, output filtering and transient recall.
+- Added opt-in match/player observations, cash/score, timelines, JSON export and optional game clock.
+- Added black/red, light and high-contrast themes with validated custom colors.
+- Expanded Firefox/Chromium behavior, mobile layout and contrast checks; refreshed screenshots.
+
 ## 0.2.0-dev - unreleased
 
 - Added all stock WebAdmin feature groups through a sanitized form/menu adapter.

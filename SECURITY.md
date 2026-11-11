@@ -7,8 +7,11 @@ Use a private network, SSH tunnel or VPN. ModernAdmin sends only same-origin req
 no external runtime resources. It does not store administrator credentials in browser storage.
 The original handler permissions remain authoritative.
 
-Optional history stores only map names, timestamps and scoreboard counts, bounded to 300
-samples and seven days. It does not store chat, commands, identities, form values or passwords.
+Count history stores map names, timestamps and counts (300 samples/seven days). Separately
+enabled match history stores player display names and selected gameplay statistics (100 observed
+sessions/seven days, bounded events/players and storage size). It excludes IPs, account IDs,
+chat, commands, form values and passwords. JSON exports contain the recorded names/statistics;
+keep or share them deliberately. Clear removes both kinds of history for this browser origin/path.
 The form adapter reconstructs allowed inert elements and removes scripts, event attributes,
 external targets and media. Confirmations reduce accidental changes; they do not replace
 server-side authorization or provide CSRF protection for the legacy backend.

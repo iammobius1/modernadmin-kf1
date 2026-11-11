@@ -5,7 +5,8 @@
 - Per-instance UI served directly through KF1's existing UWeb engine.
 - Overview, seasonal settings, console/chat and all stock administration feature groups.
 - Sanitized dynamic stock forms and menu discovery.
-- Optional background refresh and bounded opt-in browser history.
+- Optional background refresh, bounded opt-in match/player observations and game clock.
+- Compact labeled panels, one session-load action, command completion and contrast-checked themes.
 - Node-only tooling, standard-install documentation and optional offline-overlay support.
 - Firefox/Chromium fixtures, installer safety tests, synthetic GitHub screenshots.
 - Private live deployment and reversible Christmas/regular map-change validation.

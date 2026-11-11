@@ -8,27 +8,34 @@ No additional web service, game package, mutator, or client download is required
 
 ## Features
 
-- **Live session:** map and game-type controls, scoreboard, players, kicking/banning, bots and mutators.
+- **Live session:** stage game type, map and optional seasonal zeds, then load once with a single
+  confirmation. Overview, player moderation, bot quantity/rosters and clearly labeled mutator groups.
 - **Configuration:** map rotations, every settings category exposed by the server, IP/ID access
   policies, voting configurations and level restarts.
 - **Administration:** accounts, groups, memberships and privileges when the server exposes
   stock advanced administration. ModernAdmin does not change the access-control mode.
-- **Console and chat:** recent server output, announcements and explicit console commands.
+- **Console and chat:** filterable output, announcements, command reference and keyboard suggestions.
 - **Seasonal zeds:** select regular, Summer, Halloween or Christmas appearances for the next map;
   see the configured theme separately from the active collection.
 - **Optional background refresh:** update session values without reloading the page. Polling
   pauses for edits, hidden tabs and confirmation dialogs, and backs off after failures.
-- **Optional local history:** map and scoreboard-count samples, with a chart, a 300-sample /
-  seven-day limit, and a clear button. Passwords, player identities, chat, commands and form
-  values are never stored by this feature.
+- **Optional local history:** count samples plus separately enabled match/player observations:
+  names, join/leave sightings, last-seen kills/deaths, score/cash and ping. Optional read-only
+  console sampling adds the game clock. Export or clear records locally. Collection is bounded
+  and pauses when the browser is not observing; these are not guaranteed final-match results.
+- **Appearance:** black/red, light and high-contrast presets; custom background, foreground and
+  accent colors with enforced text, button and focus contrast checks.
 - **Firefox and Chromium:** both are included in the headless test matrix on Windows and Linux CI.
   Chrome uses the Chromium engine; Edge is a secondary compatibility target.
 
 | Configuration | Local history |
 | --- | --- |
-| ![Configuration and dynamic settings](docs/screenshots/configuration.png) | ![Local scoreboard-count history](docs/screenshots/history.png) |
+| ![Configuration and dynamic settings](docs/screenshots/configuration.png) | ![Match observations and player timeline](docs/screenshots/history.png) |
 
-[Console example](docs/screenshots/console.png) · [Mobile example](docs/screenshots/mobile.png)
+[Game & map](docs/screenshots/game.png) · [Console suggestions](docs/screenshots/console.png) ·
+[Mutators](docs/screenshots/mutators.png) · [Bots](docs/screenshots/bots.png) ·
+[Theme settings](docs/screenshots/appearance.png) · [Light theme](docs/screenshots/light.png) ·
+[Mobile example](docs/screenshots/mobile.png)
 
 All examples use **synthetic data**, rendered by the included demo. No private-server screenshots,
 credentials or real player records are included.
@@ -85,6 +92,7 @@ tests, VAC status and actual Steam perk progression. This is not an official whi
 - [Installation, updates and removal](docs/INSTALL.md)
 - [Advanced overlay deployment](docs/OVERLAYS.md)
 - [Testing and compatibility](docs/COMPATIBILITY.md)
+- [Match history, data sources and limits](docs/HISTORY.md)
 - [Contributing](CONTRIBUTING.md) · [Publishing releases](docs/RELEASING.md)
 
 ## License

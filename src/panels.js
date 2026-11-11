@@ -1,0 +1,109 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+(() => {
+  "use strict";
+  const M = window.ModernAdmin;
+  const labels = { MinPlayers: "Minimum players", addnum: "Quantity", botaction: "Action", GameTypeSelect: "Game type", MapListNum: "Map rotation", ListName: "Rotation name", ExcludeMapsSelect: "Available maps", IncludeMapsSelect: "Maps in rotation", MoveMapCount: "Move by positions", GameDifficulty: "Difficulty", IPMask: "IP mask", AcceptDeny: "Policy", GameSec: "Security level" };
+  const words = value => labels[value] || value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\.]/g, " ").trim();
+  function el(tag, text, cls) { const node = document.createElement(tag); if (text) node.textContent = text; if (cls) node.className = cls; return node; }
+  function describe(source, target) {
+    const cell = source.closest("td"), row = source.closest("tr");
+    const textWithoutInputs = node => {
+      const copy = node.cloneNode(true); for (const x of copy.querySelectorAll("input,select,textarea,button,script,style,table")) x.remove();
+      return copy.textContent.replace(/\s+/g, " ").trim().slice(0, 240);
+    };
+    const ownLabel = source.closest("label");
+    let label = ownLabel ? textWithoutInputs(ownLabel) : "";
+    if (!label && /checkbox|radio/.test(source.type)) label = cell ? textWithoutInputs(cell) : source.nextSibling?.textContent?.trim();
+    if (!label && cell?.previousElementSibling && !cell.previousElementSibling.querySelector("input,select,textarea")) label = textWithoutInputs(cell.previousElementSibling);
+    target.dataset.label = labels[source.name] || label || words(source.name || source.type);
+    if (/checkbox|radio/.test(source.type) && cell?.nextElementSibling && !cell.nextElementSibling.querySelector("input,select,textarea")) target.dataset.help = textWithoutInputs(cell.nextElementSibling);
+    if (row && /^Bot\d/i.test(source.name)) target.dataset.label = cell ? textWithoutInputs(cell) : source.value;
+  }
+  function field(control) {
+    if (control.type === "hidden") return control;
+    const wrapper = el("label", "", /checkbox|radio/.test(control.type) ? "choice" : "field");
+    const text = el("span", control.dataset.label || words(control.name));
+    if (/checkbox|radio/.test(control.type)) { wrapper.append(control, text); }
+    else wrapper.append(text, control);
+    if (control.dataset.help) wrapper.append(el("small", control.dataset.help, "field-help"));
+    return wrapper;
+  }
+  function group(title, help) { const node = el("fieldset", "", "form-group"); node.append(el("legend", title)); if (help) node.append(el("p", help, "field-note")); return node; }
+  function normalize(container, route, menu = false) {
+    const name = route.split("?")[0];
+    // Capture associations BEFORE moving table-owned controls out of their legacy wrappers.
+    const records = [...container.querySelectorAll("form")].map(form => ({ form, controls: [...form.elements] }));
+    if (!records.length) {
+      const tables=[...container.querySelectorAll("table")].filter(t=>!t.querySelector("table")&&t.rows.length>1);
+      if(tables.length){container.replaceChildren(...tables);for(const t of tables)t.classList.add("data-table");}
+      else if(menu){const nav=el("div","","inline-links");nav.append(...container.querySelectorAll("a[href]"));container.replaceChildren(nav);}
+      else {const text=container.textContent.replace(/\s+/g," ").trim();const links=[...container.querySelectorAll("a[href]")];const block=el("div","","response-content");block.append(el("p",text));if(links.length){const nav=el("div","","inline-links");nav.append(...links);block.append(nav);}container.replaceChildren(block);}
+      return;
+    }
+    const out = document.createDocumentFragment();
+    const warnings = [...container.querySelectorAll("p")].filter(p => /perk|progression|restart|whitelist|password|warning/i.test(p.textContent) && !p.querySelector("input,select,a"));
+    for (const p of warnings) out.append(el("p", p.textContent.trim(), "field-note"));
+    if (name === "current_mutators") out.append(el("p", "Independent mutators can be combined. Each exclusive group allows one choice, or None. Save stages the selection; loading a session applies the server's selected mutators. Eligibility for perk progression depends on the mutators you select.", "field-note"));
+    if (name === "current_bots") out.append(el("p", "Change bot quantity, or select individual bots. These are separate operations; quantity changes do not reload the map. Disabled selections are unavailable in the current game state.", "field-note"));
+    for (const { form, controls } of records) {
+      const playerTables=name==="current_players"?[...container.querySelectorAll("table")].filter(t=>!t.querySelector("table")&&t.rows.length>1):[];
+      const tableControls=new Set(playerTables.flatMap(t=>[...t.querySelectorAll("input,select,button")]));
+      form.replaceChildren(); form.className = menu ? "menu-form" : "managed-form";
+      const fields = controls.filter(c => !["submit", "reset", "button", "hidden"].includes(c.type)&&!tableControls.has(c));
+      const buttons = controls.filter(c => ["submit", "reset", "button"].includes(c.type));
+      for (const c of controls.filter(c => c.type === "hidden")) form.append(c);
+      if(playerTables.length){const wrap=el("div","","table-scroll");wrap.append(...playerTables);form.append(wrap);}
+      if (name === "current_mutators") {
+        const independent = group("Independent selections", "Select any combination of checkboxes.");
+        const independentGrid = el("div", "", "choice-grid"); independent.append(independentGrid);
+        const groups = new Map();
+        const duplicateLabels=new Set(fields.map(c=>c.dataset.label).filter((label,i,all)=>all.indexOf(label)!==i));
+        const exactChoices=new Set();
+        for (const control of fields) {
+          const signature=control.type+":"+control.name+":"+control.value;
+          if(exactChoices.has(signature))continue;exactChoices.add(signature);
+          if(duplicateLabels.has(control.dataset.label))control.dataset.help=(control.dataset.help||"")+" ["+(control.type==="radio"?control.value:control.name)+"]";
+          if (control.type === "radio") {
+            if (!groups.has(control.name)) { const box = group(words(control.name), "Choose one option."); box.classList.add("exclusive-group"); groups.set(control.name, box); form.append(box); }
+            groups.get(control.name).append(field(control));
+          } else independentGrid.append(field(control));
+        }
+        for (const [groupName, box] of groups) if (![...box.querySelectorAll("input")].some(c => c.value === "None")) {
+          const none = document.createElement("input"); none.type = "radio"; none.name = groupName; none.value = "None"; none.dataset.label = "None"; none.setAttribute("form", form.id); none.checked = !box.querySelector(":checked"); box.insertBefore(field(none),box.children[2]||null);
+        }
+        if (independentGrid.childElementCount) form.append(independent);
+      } else if (name === "current_bots") {
+        const quantity = group("Quantity"), roster = group("Individual bots"), grid = el("div", "", "choice-grid");
+        const inputs = el("div", "", "field-grid");
+        for (const c of fields) (/checkbox|radio/.test(c.type) ? grid : inputs).append(field(c));
+        quantity.append(inputs); roster.append(grid);
+        for (const b of buttons) {
+          if (b.name.toLowerCase() === "addbotnum") { b.value = "Apply quantity"; quantity.append(b); }
+          else if (b.name.toLowerCase() === "selectbots") { b.value = "Apply bot selection"; roster.append(b); }
+          else form.append(b);
+        }
+        form.append(quantity, roster); out.append(form); continue;
+      } else if(name==="defaults_maps") {
+        const meta=el("div","","field-grid"),lists=el("div","","rotation-lists"),ordering=el("div","","rotation-order"),operations=el("div","","form-actions");
+        for(const c of fields){if(c.multiple)lists.append(field(c));else if(c.name==="MoveMapCount")ordering.append(field(c));else meta.append(field(c));}
+        for(const b of buttons){if(b.name==="MoveMap"&&/Up|Down/.test(b.value))ordering.append(b);else if(b.name==="MoveMap")operations.append(b);else operations.append(b);}
+        form.append(meta,operations,lists,ordering);out.append(form);continue;
+      } else {
+        const grid = el("div", "", "field-grid");
+        for (const c of fields) grid.append(field(c));
+        form.append(grid);
+      }
+      const actions = el("div", "", "form-actions");
+      for (const button of buttons) {
+        if (/^(setmutes|Save|mod|submit)$/i.test(button.name)) button.dataset.actionLabel = "apply";
+        actions.append(button);
+      }
+      form.append(actions); out.append(form);
+    }
+    // Keep handler navigation and descriptive text, but never carry decorative nested tables.
+    const links = [...container.querySelectorAll("a[href]")].filter(a => a.getAttribute("href") !== "#");
+    if (links.length) { const nav = el("div", "", "inline-links"); nav.append(...links); out.append(nav); }
+    container.replaceChildren(out);
+  }
+  M.panels = { describe, normalize, el };
+})();

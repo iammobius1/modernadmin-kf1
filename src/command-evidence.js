@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const validation=typeof module!=='undefined'&&module.exports?require('./command-validation.js'):window.ModernAdmin.commandValidation;
+  const progression=require('./command-progression.js');
+  const routing=require('./command-routing.js');
+  const disposition=require('./command-disposition.js');
   // Promotion is explicit. A successful property dump never promotes itself into the product.
   const readouts=[
     ['getmaxtickrate','Effective server tick cap'],
@@ -73,11 +76,91 @@
     }
     if(command.toLowerCase()==='namecount'){execution={code:'response',text:'Native command returned a name-table count through WebAdmin'};meaning={code:'observed',text:'Engine name-table allocation count, not a player count'};effects={code:'read',text:'Read-only native engine diagnostic'};use={code:'candidate',text:'Engine diagnostic reference',reason:'Useful for engine research; no routine per-instance administration purpose established.'};conditions='Empty private server; numeric response confirmed. No memory-pressure experiment.';}
     if(command==='SOCKETS'){execution={code:'response',text:'Native network dispatcher returned its Connections header'};meaning={code:'source',text:'Connection diagnostic; empty-server response contained no connected-client rows'};conditions='Empty private server; connection rows, fields and populated-server output size unverified.';effects={code:'read',text:'Read-only connection listing; populated output may contain network identifiers.'};use={code:'candidate',text:'Connection diagnostic candidate',reason:'Needs a populated-server result and a useful privacy-aware presentation.'};}
-    return {command,context,description,source:reference,execution,meaning,conditions,effects,use,
+    const progress=progression.classify(row);
+    if(progress.code==='process'){
+      use={code:'excluded',text:'Excluded: progression restriction',reason:'Functional write evidence is retained, but ordinary raw SET can set the process-wide progression sentinel. Use a reviewed stock configuration handler or edit configuration while stopped instead.'};
+      effects={code:'risk',text:effects.text+' '+progress.detail+' '+progress.lifetime};
+    }
+    if(context.startsWith('Script:')&&progress.mechanism.startsWith('Standalone-only')){
+      effects={code:'conditional',text:'The direct cheats-used write is standalone-only, not a dedicated-server trigger. Delegated effects and receiver availability must be assessed separately.'};
+      use={code:'excluded',text:'Excluded: no effective WebAdmin route',reason:'A player/cheat-manager declaration does not establish an effective dedicated-server WebAdmin operation. The standalone flag write is not the exclusion reason.'};
+    }
+    const final=disposition.assess(row,invocations);
+    use={code:final.category==='excluded'?'excluded':final.category==='experimental'?'experimental':/^get|^namecount|^crackurl/i.test(final.canonical||command)?'readout':'control',text:final.category==='excluded'?'Excluded from suggestions':categories[final.category].label,reason:final.purpose};
+    if(final.meaning)meaning={code:'source',text:final.meaning};
+    else if(meaning.code==='unknown')meaning={code:'source',text:final.purpose};
+    const baseRoute=routing.classify(row);
+    if(effects.code==='unknown')effects={code:baseRoute.code==='no'||baseRoute.code==='noop'?'none':final.category==='compatible'?/^get|^namecount|^crackurl/i.test(final.canonical||command)?'read':'change':'conditional',text:baseRoute.detail+' '+baseRoute.progression};
+    if(execution.code==='parser')execution.text='Native parser inspected; historical live execution not recorded for this entry';
+    const route={...baseRoute,operator:final.category==='excluded'?'no':final.category,operatorReason:final.purpose,basis:baseRoute.basis+'; '+final.basis};
+    const insertable=!!final.canonical&&final.category!=='excluded';
+    return {command,context,description,source:reference,execution,meaning,conditions,effects,use,progression:progress,routing:route,
+      disposition:{...final,property:final.property?{declaredBy:final.property.declaredBy,source:final.property.source,line:final.property.line,type:final.property.type}:undefined},
       eligibility:'Not certified: VAC status and default cheat flags do not prove whitelist eligibility or persistent perk progression.',
-      insertable:use.code==='readout'||use.code==='control',responseRead:!!readInsert};
+      insertable,responseRead:!!readInsert};
   }
-  function enrich(data){const seen=new Set();return {...data,meta:{...data.meta,evidenceSchema:3,configLifecycleSettings:validation.settings.length},records:[...data.records,...additions].filter(r=>{const key=r[0].toLowerCase();if(seen.has(key)&&/^get(?:all)? /i.test(r[0]))return false;seen.add(key);return true;}).map(classify)};}
-  const api={enrich,classify,presets};
+  function enrich(data){const seen=new Set();return {...data,meta:{...data.meta,evidenceSchema:5,configLifecycleSettings:validation.settings.length,progressionReview:'Dedicated-server body evidence plus scoped routing decisions; historical execution evidence retained'},records:[...data.records,...additions].filter(r=>{const key=r[0].toLowerCase();if(seen.has(key)&&/^get(?:all)? /i.test(r[0]))return false;seen.add(key);return true;}).map(classify)};}
+  const compatible=presets.filter(([command])=>!/^set\s/i.test(command));
+  // Explicit headless workflows, not a promotion of every reachable parser token.
+  // Experimental inclusion does not change historical execution/progression evidence.
+  const experimental=[
+    ...presets.filter(([command])=>/^set\s/i.test(command)).map(([c,d])=>[c,d+' Ordinary SET can restrict progression until the server process restarts.']),
+    ['KillZeds','Kill current zeds and flag current player stats actors as cheat-affected.'],
+    ['AddBots <count>','Add bots and flag current player stats actors. Even zero reaches flagging. Replace <count>.'],
+    ['AddNamedBot <name>','Add a named bot and flag current player stats actors. Replace <name>.'],
+    ['KillBots <count>','Remove bots and change minimum-player state. Zero removes all bots; death/destruction callbacks run.'],
+    ['AdminSay <message>','Send a timed HUD/progress announcement. Client presentation has not been verified; replace <message>.'],
+    ['SOCKETS','Inspect network connections and channels. Output may contain client network addresses.'],
+    ['NAMECOUNT','Read the engine name-table allocation count, not the player count.'],
+    ['obj list class=KFGameType','Inspect game-type objects and allocations. Developer diagnostic, not match statistics.'],
+    ['obj hash','Inspect the engine object hash table. Output can be large.'],
+    ['DEMOREC <name>','Start a server demo recording to disk. Replace <name>; requires a working recording driver and disk space.'],
+    ['STOPDEMO','Stop an active demo recording/playback driver. No active driver means no operation.'],
+    ['SERVERTRAVEL <map>','Travel to another map. Replace <map>; game options and loaded packages affect progression eligibility.'],
+    ['PROFILESCRIPT START','Start script profiling. Adds instrumentation and allocates a call graph.'],
+    ['PROFILESCRIPT STOP','Stop script profiling and write a .uprof file on the server.'],
+    ['PROFILESCRIPT RESET','Reset profiling data. Does not reset the match or progression restrictions.'],
+    ['SUPPRESS <category> SAVE','Suppress a log category; adding a new category with SAVE persists it. Replace <category>.'],
+    ['UNSUPPRESS <category>','Resume a log category in memory. This branch does not save configuration. Replace <category>.'],
+    ['FLUSH','Flush engine caches. May cause stalls and invokes subsystem callbacks.'],
+    ['OBJ GARBAGE','Run garbage collection. May stall the server and invokes object destruction callbacks.']
+  ];
+  // Resolve the complete property inventory, then deduplicate exact invocations.
+  // Category promotion does not rewrite historical live verification.
+  const invocations=[...compatible.map(([command,purpose])=>({command,purpose,category:'compatible'})),...experimental.map(([command,purpose])=>({command,purpose,category:'experimental'}))];
+  for(const row of require('./command-data.js').records){const p=disposition.property(row);if(p&&p.category!=='excluded'){
+    const existing=invocations.find(x=>x.command.toLowerCase()===row[0].toLowerCase());
+    if(existing){existing.purpose=p.purpose+' '+existing.purpose;existing.basis=p.basis;}
+    else invocations.push({command:row[0],category:p.category,purpose:p.purpose+' GETALL can return defaults as well as instances; read object labels. No automatic polling.',basis:p.basis});
+  }}
+  for(const [command,category,purpose,basis]of disposition.nativeInvocations)invocations.push({command,category,purpose,basis});
+  invocations.push({command:'getall KFMod.KFGameType NumPlayers HIDECLASSES',category:'compatible',purpose:'Read live game population while omitting class defaults. HIDECLASSES is a GETALL suffix.',basis:'UObject::StaticExec GETALL HIDECLASSES branch'});
+  for(const name of ['NAMECOUNT','AdminSay <message>']){const i=invocations.find(x=>x.command.toLowerCase()===name.toLowerCase());i.category='compatible';i.basis=name==='NAMECOUNT'?'UGameEngine::Exec 0x08129b4d; numeric reply verified':'Engine/Classes/GameInfo.uc: AdminSay sends progress messages only';}
+  compatible.splice(0,compatible.length,...invocations.filter(x=>x.category==='compatible').map(x=>[x.command,x.purpose]));
+  experimental.splice(0,experimental.length,...invocations.filter(x=>x.category==='experimental').map(x=>[x.command,x.purpose]));
+  const categories={compatible:{label:'Whitelist-compatible',description:'Useful server reads and controls reviewed for stock KF1 progression compatibility. This list does not validate manually typed commands or clear existing restrictions.',commands:compatible},experimental:{label:'Experimental',description:'Headless server controls and diagnostics with broader effects or incomplete end-to-end validation.',commands:experimental}};
+  // A convenience subset, not a new progression classification. Preserve the full
+  // compatible list and its evidence for users who want more detailed inspection.
+  const administrationNames=[
+    'getmaxtickrate','getcurrenttickrate','say <message>','AdminSay <message>','pause',
+    'getall Engine.GameReplicationInfo ServerName',
+    'getall KFMod.KFGameType NumPlayers HIDECLASSES',
+    'getall KFMod.KFGameType MaxPlayers','getall KFMod.KFGameType MinPlayers',
+    'getall KFMod.KFGameType NumSpectators','getall KFMod.KFGameType MaxSpectators',
+    'getall KFMod.KFGameType NumBots','getall KFMod.KFGameType GameDifficulty',
+    'getall KFMod.KFGameType KFGameLength','getall KFMod.KFGameType MonsterCollection',
+    'getall KFMod.KFGameReplicationInfo WaveNumber','getall KFMod.KFGameReplicationInfo FinalWave',
+    'getall KFMod.KFGameReplicationInfo MaxMonsters','getall KFMod.KFGameReplicationInfo TimeToNextWave',
+    'getall KFMod.KFGameReplicationInfo bWaveInProgress','getall KFMod.KFGameReplicationInfo ElapsedTime',
+    'getall KFMod.KFGameType ZombiesKilled','getall KFMod.KFGameType bTradingDoorsOpen',
+    'getall KFMod.KFPlayerReplicationInfo Kills','getall KFMod.KFPlayerReplicationInfo Deaths',
+    'getall KFMod.KFPlayerReplicationInfo Score','getall KFMod.KFPlayerReplicationInfo Ping'
+  ];
+  categories.administration={label:'Server administration',description:'Common announcements, pause and server/player readouts, selected from Whitelist-compatible. All are also available in the full list. Use the Players and Game & map pages for moderation and session changes.',commands:administrationNames.map(name=>{
+    const entry=compatible.find(([command])=>command===name);
+    if(!entry)throw Error('Administration command is not whitelist-compatible: '+name);
+    return entry;
+  })};
+  const api={enrich,classify,presets:compatible,categories,invocations};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.ModernAdmin.commandEvidence=api;
 })();

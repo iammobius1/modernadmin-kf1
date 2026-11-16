@@ -16,8 +16,12 @@
     if (!label && /checkbox|radio/.test(source.type)) label = cell ? textWithoutInputs(cell) : source.nextSibling?.textContent?.trim();
     if (!label && cell?.previousElementSibling && !cell.previousElementSibling.querySelector("input,select,textarea")) label = textWithoutInputs(cell.previousElementSibling);
     target.dataset.label = labels[source.name] || label || words(source.name || source.type);
+    // Stock PlayInfo places its description on the label span, not the input.
+    // Preserve that server-supplied help before the legacy table is rebuilt.
+    const settingsHint = source.getAttribute("title") || cell?.previousElementSibling?.querySelector("[title]")?.getAttribute("title");
+    if (settingsHint?.trim()) { const help = settingsHint.replace(/\u00a0/g, " ").trim(); target.dataset.help = help; target.title = help; }
     if (source.name === "MinPlayers") target.dataset.help = "Bot-fill target: humans + bots, not a minimum number of humans needed to start. KF normally disables friendly bots (bNoBots=True), so raising this does not create them. Bot commands can disable perk/achievement progress; leave at 0 for a normal human-only server.";
-    if (/checkbox|radio/.test(source.type) && cell?.nextElementSibling && !cell.nextElementSibling.querySelector("input,select,textarea")) target.dataset.help = textWithoutInputs(cell.nextElementSibling);
+    if (!target.dataset.help && /checkbox|radio/.test(source.type) && cell?.nextElementSibling && !cell.nextElementSibling.querySelector("input,select,textarea")) target.dataset.help = textWithoutInputs(cell.nextElementSibling);
     if (row && /^Bot\d/i.test(source.name)) target.dataset.label = cell ? textWithoutInputs(cell) : source.value;
   }
   function field(control) {
@@ -26,6 +30,11 @@
     const text = el("span", control.dataset.label || words(control.name));
     if (/checkbox|radio/.test(control.type)) { wrapper.append(control, text); }
     else wrapper.append(text, control);
+    if (control.dataset.identity) {
+      const identity = el("code", control.dataset.identity, "mutator-identity");
+      identity.title = "Registered mutator class. Matching display names can refer to different implementations.";
+      wrapper.append(identity);
+    }
     if (control.dataset.help) wrapper.append(el("small", control.dataset.help, "field-help"));
     return wrapper;
   }
@@ -64,12 +73,19 @@
         const independent = group("Independent selections", "Select any combination of checkboxes.");
         const independentGrid = el("div", "", "choice-grid"); independent.append(independentGrid);
         const groups = new Map();
-        const duplicateLabels=new Set(fields.map(c=>c.dataset.label).filter((label,i,all)=>all.indexOf(label)!==i));
         const exactChoices=new Set();
-        for (const control of fields) {
+        const choices=fields.filter(control=>{
           const signature=control.type+":"+control.name+":"+control.value;
-          if(exactChoices.has(signature))continue;exactChoices.add(signature);
-          if(duplicateLabels.has(control.dataset.label))control.dataset.help=(control.dataset.help||"")+" ["+(control.type==="radio"?control.value:control.name)+"]";
+          if(exactChoices.has(signature))return false;exactChoices.add(signature);return true;
+        });
+        const duplicateLabels=new Set(choices.map(c=>c.dataset.label).filter((label,i,all)=>all.indexOf(label)!==i));
+        for (const control of choices) {
+          if(duplicateLabels.has(control.dataset.label)) {
+            // Stock independent choices use class names as field names; grouped
+            // choices (and some third-party handlers) use the submitted value.
+            control.dataset.identity=control.type==="radio" || !control.name.includes(".") ? control.value : control.name;
+            control.setAttribute("aria-label", control.dataset.label + " (" + control.dataset.identity + ")");
+          }
           if (control.type === "radio") {
             if (!groups.has(control.name)) { const box = group(words(control.name), "Choose one option."); box.classList.add("exclusive-group"); groups.set(control.name, box); form.append(box); }
             groups.get(control.name).append(field(control));
@@ -101,7 +117,9 @@
         if(available)lists.append(field(available));lists.append(transfer);if(included)lists.append(field(included));
         form.append(meta,operations,help,lists,ordering);M.rotation?.enhance(form);out.append(form);continue;
       } else {
-        const grid = el("div", "", "field-grid");
+        // PlayInfo supplies an ordered list, not a column layout. Preserve it
+        // for all plugins so neighboring controls never wrap across grid rows.
+        const grid = el("div", "", name === "defaults_rules" ? "settings-list" : "field-grid");
         for (const c of fields) grid.append(field(c));
         form.append(grid);
       }

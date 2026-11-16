@@ -18,8 +18,13 @@ test('render community examples using synthetic data only',async({page,request})
   await nav('current_players');await shot('players');
   await nav('console');await page.locator('#console-input').fill('Welcome! Next map: Biotics Lab.');await page.locator('#console-form button[type=submit]').click();await expect(page.locator('#console-output')).toContainText('Welcome!');
   await page.locator('#console-mode').selectOption('command');await page.locator('#console-input').fill('get');await shot('console');
-  await page.locator('#console-input').press('Escape');await page.locator('#console-format').selectOption('readable');await shot('console-readable');
-  await page.locator('#catalog-summary').click();await page.locator('#catalog-search').fill('GameDifficulty');await shot('command-catalog');
+  await page.locator('#console-input').press('Escape');await page.evaluate(()=>ModernAdmin.consoleUI.setOutput(document.querySelector('#console-output').textContent+'\n> WebAdmin: 0) KFPlayerReplicationInfo KF-WestLondon.Player0.Score = 1250\n> WebAdmin: 0) KFPlayerReplicationInfo KF-WestLondon.Player0.Ping = 12\n> WebAdmin: 0) KFGameType KF-WestLondon.Game.KFGameLength = 2\n> WebAdmin: 0) KFGameType KF-WestLondon.Game.ZedTimeSlomoScale = 0.200000\n> WebAdmin: 0) xVotingHandler KF-WestLondon.Voting.KickPercent = 51\n> WebAdmin: 0) LevelInfo KF-WestLondon.LevelInfo0.NetMode = NM_DedicatedServer'));await page.locator('#console-format').selectOption('readable');await page.locator('#console-output').evaluate(e=>e.scrollTop=e.scrollHeight);await shot('console-readable');
+  await page.locator('#command-category').selectOption('experimental');await page.locator('#console-input').fill('KillZeds');await shot('console-experimental');
+  await page.locator('#command-category').selectOption('compatible');await page.locator('#console-input').fill('');await page.locator('#console-input').press('Escape');
+  await shot('console-compatible');
+  await page.locator('#command-category').selectOption('experimental');await page.locator('#command-search').fill('PacketLoss');
+  await page.locator('#command-preset').selectOption({label:'Stored packet-loss byte - Players'});await page.locator('#command-notes summary').click();await shot('command-output-notes');
+  await page.locator('#command-category').selectOption('administration');await page.locator('#command-search').fill('player');await page.locator('#command-preset').selectOption({label:'Player count - Game (live only)'});await shot('command-picker');
   await nav('history');await page.locator('#remember-matches').check();await page.locator('#sample-game-clock').check();await request.post('/__session',{form:{clock:'360'}});await page.evaluate(()=>ModernAdmin.action(()=>ModernAdmin.refresh()));
   await page.clock.runFor(60000);
   await request.post('/__session',{form:{clock:'420',roster:JSON.stringify([{name:'Demo Medic',kills:182,score:2400,ping:34},{name:'Demo Sharpshooter',kills:157,score:3100,ping:28}])}});

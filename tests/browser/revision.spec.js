@@ -85,7 +85,7 @@ test('console completion supports arrows and Tab without executing a selection',
   await page.locator('#console-input').press('ArrowDown');await page.locator('#console-input').press('Tab');
   await expect(page.locator('#console-input')).toHaveValue('getcurrenttickrate');
   expect(await writes(request)).toHaveLength(0);
-  await page.locator('#command-preset').selectOption('0');await expect(page.locator('#console-input')).toHaveValue('getmaxtickrate');
+  await page.locator('#command-preset').selectOption('0');await page.locator('#command-insert').click();await expect(page.locator('#console-input')).toHaveValue('getmaxtickrate');
   expect(await writes(request)).toHaveLength(0);
 });
 

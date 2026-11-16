@@ -163,12 +163,14 @@ test('history preferences persist, old samples expire and oversized histories ar
   await page.addInitScript(() => localStorage.setItem('modernadmin:v2:/ServerAdmin/', JSON.stringify({ interval: 0, history: true, samples: [{ time: 1, map: 'expired', players: 1 }, ...Array.from({ length: 350 }, () => ({ time: Date.now(), map: 'KF-Farm', players: 2 }))] })));
   await ready(page); await navigate(page, 'history'); await expect(page.locator('#history-rows tr')).toHaveCount(300); await expect(page.locator('#history-rows')).not.toContainText('expired');
 });
-test('console chat does not prompt, commands do, neither is stored', async ({ page, request }) => {
+test('console sends chat and commands without confirmation and stores neither', async ({ page, request }) => {
+  const dialogs=[];page.on('dialog',async d=>{dialogs.push(d.message());await d.dismiss();});
   await ready(page); await navigate(page, 'console'); await page.locator('#console-input').fill('Hello fixture'); await page.locator('#console-form button[type=submit]').click();
   await expect(page.locator('#console-output')).toContainText('Hello fixture');
   await page.locator('#console-mode').selectOption('command'); await page.locator('#console-input').fill('get engine.test secret');
-  page.once('dialog', d => d.dismiss()); await page.locator('#console-form button[type=submit]').click(); expect(await writes(request)).toHaveLength(1);
+  await page.locator('#console-form button[type=submit]').click(); await expect.poll(async()=>(await writes(request)).length).toBe(2);expect(dialogs).toEqual([]);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Hello fixture');
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('get engine.test secret');
 });
 test('HTTP auth failure is visible and disables mutation controls', async ({ page }) => {
   await page.route('**/ServerAdmin/current_game', r => r.fulfill({ status: 403, body: 'Forbidden' }));

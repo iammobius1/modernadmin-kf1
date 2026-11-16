@@ -220,7 +220,7 @@
     if (!state.ready || state.busy) return;
     const map = state.maps.find((item) => item.value === $("map-select").value);
     if (!map) return;
-    $("confirmation-text").textContent = `Load ${map.label} with ${$("game-select").selectedOptions[0]?.textContent || state.gameType}${$("include-theme").checked ? " and " + themes[$("theme-select").value] + " zeds" : ""}? This ends the current match for all connected players.`;
+    $("confirmation-text").textContent = `Load ${map.label} with ${$("game-select").selectedOptions[0]?.textContent || state.gameType}${$("include-theme").checked ? " and " + themes[$("theme-select").value] + " zeds" : ""}? This ends the current match for all connected players.`+($("include-theme").checked ? " The appearance change sends raw SET, which can block perk/stat progression until the server process restarts. Loading the next map does not clear that restriction. Continue with this progression-affecting change?" : "");
     $("confirmation").returnValue = "cancel";
     $("confirmation").showModal();
   });

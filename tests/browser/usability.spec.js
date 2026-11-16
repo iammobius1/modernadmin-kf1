@@ -1,3 +1,4 @@
+const categories=require('../../src/command-evidence.js').categories;
 // SPDX-License-Identifier: GPL-3.0-only
 const {test,expect}=require('@playwright/test');
 const {presets}=require('../../src/themes.js');
@@ -25,9 +26,9 @@ test('background polling preserves option and scoreboard nodes without disabling
 });
 test('configuration subsections are labeled and active tab updates',async({page})=>{
   await ready(page);await nav(page,'defaultsframe');await expect(page.getByRole('navigation',{name:'Configuration sections'})).toBeVisible();
-  await expect(page.locator('.section-tabs a[aria-current=page]')).toHaveText('Maps');
-  await page.locator('.section-tabs').getByText('Game',{exact:true}).click();await expect(page.locator('.section-tabs a[aria-current=page]')).toHaveText('Game');
-  const form=await page.locator('.menu-form').boundingBox(),tabs=await page.locator('.section-tabs').boundingBox();expect(tabs.y).toBeGreaterThanOrEqual(form.y+form.height);
+  await expect(page.locator('.section-organizer a[aria-current=page]')).toHaveText('Maps');
+  await page.locator('.section-organizer').getByText('Game',{exact:true}).click();await expect(page.locator('.section-organizer a[aria-current=page]')).toHaveText('Game');
+  const form=await page.locator('.menu-form').boundingBox(),tabs=await page.locator('.section-organizer').boundingBox();expect(tabs.y).toBeGreaterThanOrEqual(form.y+form.height);
 });
 test('rotation controls explain persistence and keep arrows between the lists',async({page})=>{
   await ready(page);await nav(page,'defaults_maps');
@@ -67,7 +68,7 @@ test('diagnostics are on demand, read only and use live actor values',async({pag
   await expect(page.locator('#diagnostic-values')).toContainText('59.50 Hz');await expect(page.locator('#diagnostic-values')).toContainText('24');await expect(page.locator('#diagnostic-values')).toContainText('Yes');expect(await writes(request)).toHaveLength(0);
 });
 test('console library can find properties by keyword without running them',async({page,request})=>{
-  await ready(page);await nav(page,'console');await page.locator('#console-mode').selectOption('command');await page.locator('#console-input').fill('trading');await expect(page.locator('#command-suggestions')).toContainText('bTradingDoorsOpen');await page.locator('#console-input').press('Tab');await expect(page.locator('#console-input')).toHaveValue('getall KFMod.KFGameType bTradingDoorsOpen');expect(await writes(request)).toHaveLength(0);expect(await page.locator('#command-preset option').count()).toBe(83);
+  await ready(page);await nav(page,'console');await page.locator('#console-mode').selectOption('command');await page.locator('#console-input').fill('trading');await expect(page.locator('#command-suggestions')).toContainText('Trader open');await page.locator('#console-input').press('Tab');await expect(page.locator('#console-input')).toHaveValue('getall KFMod.KFGameType bTradingDoorsOpen');expect(await writes(request)).toHaveLength(0);expect(await page.locator('#command-preset option').count()).toBe(categories.administration.commands.length);
 });
 test('minimum players explains the bot target beside its control',async({page})=>{await ready(page);await nav(page,'current_players');await expect(page.locator('.field-help')).toContainText('Bot-fill target');await expect(page.locator('.field-help')).toContainText('not a minimum number of humans');});
 test('scoreboard column headings align with their data cells',async({page})=>{

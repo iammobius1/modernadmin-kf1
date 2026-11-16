@@ -1,0 +1,749 @@
+{
+  "schemaVersion": 1,
+  "researchDate": "2026-11-11",
+  "scope": "Static metadata from the specified KF1 binaries. Recognition by a table is not VAC certification or a complete progression verdict.",
+  "artifacts": [
+    {
+      "role": "Linux dedicated server",
+      "file": "ucc-bin-real",
+      "sha256": "1ddb2110e71400137dc4fc527af94458556b08c0649f5ba65307f95811484756"
+    },
+    {
+      "role": "Windows client",
+      "file": "Engine.dll",
+      "sha256": "1a9ca693f1810f5bdb57d618ea0a6abe75c370cf19fdebb03ed292304eb636af"
+    },
+    {
+      "role": "Windows client core",
+      "file": "Core.dll",
+      "sha256": "570c6edc97a61d3f8ae8096e30b1ec8860d1239d05f4f532e65965cd1660953c"
+    }
+  ],
+  "lookup": {
+    "input": "Loaded code-bearing package linkers, not all installed files",
+    "name": "Uppercase normalized pathname; ordered substring matching, not an exact basename comparison",
+    "digest": "MD5 of file contents, lowercase hexadecimal",
+    "precedence": "Read-only table first; allow table second. First matching pathname within each table determines the digest comparison; a mismatch does not try later same-name entries.",
+    "result": "Matched read-only or unrecognized/mismatched code packages set aggregate read-only mode. CheckMD5s nevertheless returns 1 in both inspected binaries.",
+    "platformAgreement": "All 127 allow and 16 read-only entries are identical between the Linux and Windows artifacts."
+  },
+  "allow": [
+    {
+      "index": 0,
+      "pathPattern": "/CORE.U",
+      "md5": "ceaf1ff46cdd100de45e28142a619437"
+    },
+    {
+      "index": 1,
+      "pathPattern": "/EDITOR.U",
+      "md5": "3b222fecbc638dcc70b91977b7e75236"
+    },
+    {
+      "index": 2,
+      "pathPattern": "/ENGINE.U",
+      "md5": "b33293e4459e7af2195667811e7de39f"
+    },
+    {
+      "index": 3,
+      "pathPattern": "/FIRE.U",
+      "md5": "09a0705f6e3401a005bab85496cde44a"
+    },
+    {
+      "index": 4,
+      "pathPattern": "/GAMEPLAY.U",
+      "md5": "ea20cda3dce7fdfd70b9ab88fce40794"
+    },
+    {
+      "index": 5,
+      "pathPattern": "/GOODKARMA.U",
+      "md5": "9a36eb3c8de0fecdad075af75fc82075"
+    },
+    {
+      "index": 6,
+      "pathPattern": "/GUI2K4.U",
+      "md5": "53118bade8f291e27f32d4e7d7b72895"
+    },
+    {
+      "index": 7,
+      "pathPattern": "/IPDRV.U",
+      "md5": "1d1d52311cc8a9e2189b3b5a82b76133"
+    },
+    {
+      "index": 8,
+      "pathPattern": "/KFCHAR.U",
+      "md5": "6d1800d0bb009a464f683e31fd4dfae9"
+    },
+    {
+      "index": 9,
+      "pathPattern": "/KFGUI.U",
+      "md5": "875f38eb21438efb442ade98a61ae6b9"
+    },
+    {
+      "index": 10,
+      "pathPattern": "/KFMOD.U",
+      "md5": "55424e6a880201866354c30b6d7d769e"
+    },
+    {
+      "index": 11,
+      "pathPattern": "/OLD2K4.U",
+      "md5": "0669f85b5abeb02384ec93da8ff5479b"
+    },
+    {
+      "index": 12,
+      "pathPattern": "/ROEFFECTS.U",
+      "md5": "1b56f3aa123a18838319a8159f957e15"
+    },
+    {
+      "index": 13,
+      "pathPattern": "/ROENGINE.U",
+      "md5": "36da3817d6c06bbe62ff68417f571038"
+    },
+    {
+      "index": 14,
+      "pathPattern": "/ROINTERFACE.U",
+      "md5": "6d0717213c4ffdc4cba0405ac6a53fe7"
+    },
+    {
+      "index": 15,
+      "pathPattern": "/UNREALED.U",
+      "md5": "1e6fe80733bb694d35de0315f9948a77"
+    },
+    {
+      "index": 16,
+      "pathPattern": "/UNREALGAME.U",
+      "md5": "ae8a6125562d551bebee84512d59aeb3"
+    },
+    {
+      "index": 17,
+      "pathPattern": "/UTV2004C.U",
+      "md5": "69c63b1be157cf46595507450f6f5306"
+    },
+    {
+      "index": 18,
+      "pathPattern": "/UTV2004S.U",
+      "md5": "da5969a0da385fd8d6b0ace4844bd281"
+    },
+    {
+      "index": 19,
+      "pathPattern": "/UWEB.U",
+      "md5": "324d2c5682db2aa1fdad40791416f9ee"
+    },
+    {
+      "index": 20,
+      "pathPattern": "/XADMIN.U",
+      "md5": "94e4d074477a9d1670db33c1d1d023cf"
+    },
+    {
+      "index": 21,
+      "pathPattern": "/XGAME.U",
+      "md5": "6be022ff7808289482b3f255eadabef7"
+    },
+    {
+      "index": 22,
+      "pathPattern": "/XINTERFACE.U",
+      "md5": "5862a84369a719ccb8b8db9f2631bc22"
+    },
+    {
+      "index": 23,
+      "pathPattern": "/XVOTING.U",
+      "md5": "529e301f0c267f2f324942b23a2c373e"
+    },
+    {
+      "index": 24,
+      "pathPattern": "/XWEBADMIN.U",
+      "md5": "778d2473cb764adbc7d582361e5d45d4"
+    },
+    {
+      "index": 25,
+      "pathPattern": "/KFSTORYGAME.U",
+      "md5": "e1f5b7421a81be775dce1126555043cd"
+    },
+    {
+      "index": 26,
+      "pathPattern": "/KFSTORYUI.U",
+      "md5": "060acb24af42a1be1e6520856d9d732d"
+    },
+    {
+      "index": 27,
+      "pathPattern": "/SIDESHOWSCRIPT.U",
+      "md5": "f82a8fcb9d868f115ab46e26f12aa209"
+    },
+    {
+      "index": 28,
+      "pathPattern": "/FRIGHTSCRIPT.U",
+      "md5": "05f9c8fe12318710a1a6c57beab793e3"
+    },
+    {
+      "index": 29,
+      "pathPattern": "/AUTOCHANGEMAPS103.U",
+      "md5": "f6f244e263256b2b62aba4294dba843a"
+    },
+    {
+      "index": 30,
+      "pathPattern": "/DEMORECORD42.U",
+      "md5": "38abcb417520c3a29358401068b7720a"
+    },
+    {
+      "index": 31,
+      "pathPattern": "/INEEDBODIES.U",
+      "md5": "57b4b6727e80ce5e0fdb575d88adc956"
+    },
+    {
+      "index": 32,
+      "pathPattern": "/KEYBOARD.U",
+      "md5": "b7b360c7935271d4cf03cdb857dbf7cd"
+    },
+    {
+      "index": 33,
+      "pathPattern": "/LIBHTTP4.U",
+      "md5": "4c229001cad72f91b63c63da22555dab"
+    },
+    {
+      "index": 34,
+      "pathPattern": "/MUTRANDOMMAP.U",
+      "md5": "34c84e95ce00d182b668cdf40881d55e"
+    },
+    {
+      "index": 35,
+      "pathPattern": "/REVENGEOFTHEFF.U",
+      "md5": "41843f71d5383d0a0d64e31d294a701e"
+    },
+    {
+      "index": 36,
+      "pathPattern": "/SERVERADSSE.U",
+      "md5": "4aba6fcfb73d0a88c416dc1a30b669b1"
+    },
+    {
+      "index": 37,
+      "pathPattern": "/SERVEREXT.U",
+      "md5": "5ce45d3c44c806767382643bb7f12585"
+    },
+    {
+      "index": 38,
+      "pathPattern": "/SERVEREXTCLIENTA.U",
+      "md5": "d9f9416c5e4e70f0f9aedd43792c6682"
+    },
+    {
+      "index": 39,
+      "pathPattern": "/SERVEREXTCLIENTB_2.U",
+      "md5": "a81567f98b7a67702ed3323619cc2fcb"
+    },
+    {
+      "index": 40,
+      "pathPattern": "/SERVEREXTOL.U",
+      "md5": "d853129e81df4d633f117d4862c6a8c4"
+    },
+    {
+      "index": 41,
+      "pathPattern": "/WUTILS105.U",
+      "md5": "48a5aa5e63aaa12d0949a69c07015249"
+    },
+    {
+      "index": 42,
+      "pathPattern": "/KFFAKEDPLAYERS.U",
+      "md5": "54499748e6f1ca1ac648991da6f19e4d"
+    },
+    {
+      "index": 43,
+      "pathPattern": "/KFIRCBOT.U",
+      "md5": "aee18fc242998d4c1290d056e3bcbf2b"
+    },
+    {
+      "index": 44,
+      "pathPattern": "/KFMAPVOTE.U",
+      "md5": "699fb356da037d5c395c7a66fb3cd77f"
+    },
+    {
+      "index": 45,
+      "pathPattern": "/KFNODRAMAMUT.U",
+      "md5": "2c9918f93996721b85469c13dcf1604d"
+    },
+    {
+      "index": 46,
+      "pathPattern": "/MUTKFANTIBLOCKER.U",
+      "md5": "d82dc516b4118bf81811f49b1036da67"
+    },
+    {
+      "index": 47,
+      "pathPattern": "/SERVERADSKF.U",
+      "md5": "a6ce68a85aabd3a36e813522172e5bb5"
+    },
+    {
+      "index": 48,
+      "pathPattern": "/XBANMUT_V02B.U",
+      "md5": "fd7ec17cbd32ee15ea871f9216a5d860"
+    },
+    {
+      "index": 49,
+      "pathPattern": "/CLIENTMATERIALTRIGGER.U",
+      "md5": "579a522f0566d9bea2a8e6e89b5895be"
+    },
+    {
+      "index": 50,
+      "pathPattern": "/MUTHELLFIREF.U",
+      "md5": "331b92f50d340de24b357ed65e024274"
+    },
+    {
+      "index": 51,
+      "pathPattern": "/KFCHAINGUNTURRET.U",
+      "md5": "a75307b6440a90ca62927d777e2ce5bd"
+    },
+    {
+      "index": 52,
+      "pathPattern": "/KF-DUKE3DE1M01V004.ROM",
+      "md5": "6ccb7898aa3f6d00e0872d1e6bea98c6"
+    },
+    {
+      "index": 53,
+      "pathPattern": "/KF-DOOM2MAP01WAVE.ROM",
+      "md5": "e2b0a994b74948c2fb5f9e5645544d61"
+    },
+    {
+      "index": 54,
+      "pathPattern": "/KFBRUTEFINAL_014.U",
+      "md5": "492824f0a0b3ffc624ae00cb8ae40532"
+    },
+    {
+      "index": 55,
+      "pathPattern": "/KFBRUTEMUT.U",
+      "md5": "eb22b6eb6882a3275a506df17209cc86"
+    },
+    {
+      "index": 56,
+      "pathPattern": "/FALL_TRIGGERPACK.U",
+      "md5": "4b4c2d4bf47ac67176e2baaad9708d1c"
+    },
+    {
+      "index": 57,
+      "pathPattern": "/KFGASCAN.U",
+      "md5": "54dccf5ef4d8e5ec539005a102586d03"
+    },
+    {
+      "index": 58,
+      "pathPattern": "/KFMANUALRELOADMUT.U",
+      "md5": "8917e6a740dcb1c3d778a4d896aa1ec2"
+    },
+    {
+      "index": 59,
+      "pathPattern": "/KFNOBIGGUNS.U",
+      "md5": "9d1869ccfe185d2abf1233c3f7645626"
+    },
+    {
+      "index": 60,
+      "pathPattern": "/KFNODOSH.U",
+      "md5": "3cff3c01755c32cc0a78a309d529b402"
+    },
+    {
+      "index": 61,
+      "pathPattern": "/KFPATHPLEFT.U",
+      "md5": "0ddef48302a315ed239038730bb1ed4e"
+    },
+    {
+      "index": 62,
+      "pathPattern": "/KFSTIGMOD.U",
+      "md5": "33fcb1bfb6c19bb34c7470b71f5f17d1"
+    },
+    {
+      "index": 63,
+      "pathPattern": "/KFSTIGMUT.U",
+      "md5": "b08842bfe8d8f474df63bc59f224b12b"
+    },
+    {
+      "index": 64,
+      "pathPattern": "/BDHUNTINGRIFLEFINAL.U",
+      "md5": "1eb763ba07a0cee5e31582a6512d5dd0"
+    },
+    {
+      "index": 65,
+      "pathPattern": "/IJCWEAPONPACK-W1.U",
+      "md5": "3a65a30e2206301f9cf8b3f0b159f92f"
+    },
+    {
+      "index": 66,
+      "pathPattern": "/KFARGBUCHON.U",
+      "md5": "fc20e53dcb1861c54209b99bf6bf975c"
+    },
+    {
+      "index": 67,
+      "pathPattern": "/KFHARDPAT.U",
+      "md5": "d91b04ba7f4832d4ac85ab60b55a313a"
+    },
+    {
+      "index": 68,
+      "pathPattern": "/MUTKILLMESSAGE.U",
+      "md5": "3e2b2b6ee34bd88ebf9015c1f86db968"
+    },
+    {
+      "index": 69,
+      "pathPattern": "/NOKILLSTATS.U",
+      "md5": "aaf085d281e220852f9f1c228336722f"
+    },
+    {
+      "index": 70,
+      "pathPattern": "/SURVIVALGAME.U",
+      "md5": "10cd4e6f2db58189e4b89a10f64e1867"
+    },
+    {
+      "index": 71,
+      "pathPattern": "/BDHUNTINGRIFLEFINALPLUS.U",
+      "md5": "ece27391e506a66e73bef0f106e3d7ef"
+    },
+    {
+      "index": 72,
+      "pathPattern": "/IJCWEAPONPACK-BDRIFLE-WHITEV27.U",
+      "md5": "4bc0cce0b6a38a2be52949670be46683"
+    },
+    {
+      "index": 73,
+      "pathPattern": "/IJCWEAPONPACK-WHITEV27.U",
+      "md5": "cb5501f3df8f36a21e8c9a16b9ba0a87"
+    },
+    {
+      "index": 74,
+      "pathPattern": "/DA2.U",
+      "md5": "3d25e99f247865ef40406296bf631b5f"
+    },
+    {
+      "index": 75,
+      "pathPattern": "/GAMESTATSTAB.U",
+      "md5": "f4938759efe2f5caf78ab22d79ecc467"
+    },
+    {
+      "index": 76,
+      "pathPattern": "/KIRBY.U",
+      "md5": "da04777340f13466d08af607c393b9c4"
+    },
+    {
+      "index": 77,
+      "pathPattern": "/FALL_TRIGGERPACK_V2B.U",
+      "md5": "74f0f52d85322adb5287b5f47a25166d"
+    },
+    {
+      "index": 78,
+      "pathPattern": "/GOLDAK47MUT.U",
+      "md5": "bdda153fdc35ecd7909895945c53c702"
+    },
+    {
+      "index": 79,
+      "pathPattern": "/INFORMATIVESCOREBOARD.U",
+      "md5": "b565fdb635cc49db3af557a1f8da7af2"
+    },
+    {
+      "index": 80,
+      "pathPattern": "/KEYBOARDV2.U",
+      "md5": "9bad1b6d729d75b8fd1598e1c6c896f8"
+    },
+    {
+      "index": 81,
+      "pathPattern": "/KFARGBUCHONOPQ.U",
+      "md5": "4337dfbcd235e182148ce3f799d136ac"
+    },
+    {
+      "index": 82,
+      "pathPattern": "/KFARGCHAT.U",
+      "md5": "9da54f2b1a03290b685ccb1acdead261"
+    },
+    {
+      "index": 83,
+      "pathPattern": "/KFCTRYTAGS.U",
+      "md5": "eb90bc317809fe2302478b9a99a7d5e3"
+    },
+    {
+      "index": 84,
+      "pathPattern": "/KFDOORMESSAGESV1.U",
+      "md5": "0a3cb57197665f9e9e9cc21f4551cd24"
+    },
+    {
+      "index": 85,
+      "pathPattern": "/KFGUNGAME.U",
+      "md5": "4f22740daec7da9741e786b8535d316b"
+    },
+    {
+      "index": 86,
+      "pathPattern": "/KFMAPVOTEV2.U",
+      "md5": "397d620238fd351d967160a872511491"
+    },
+    {
+      "index": 87,
+      "pathPattern": "/MAPRECOVER.U",
+      "md5": "3d5d19ce0589f61ad57c43d384bffbee"
+    },
+    {
+      "index": 88,
+      "pathPattern": "/MOSS12MUT.U",
+      "md5": "5ec60fd741bd738807dd16344889f302"
+    },
+    {
+      "index": 89,
+      "pathPattern": "/MUTADDSHIVERS.U",
+      "md5": "345d256f741687ee7b42c3d8bc219719"
+    },
+    {
+      "index": 90,
+      "pathPattern": "/MUTEXECUTIONER.U",
+      "md5": "a43506a03fe65f21d18d9b982ccabe52"
+    },
+    {
+      "index": 91,
+      "pathPattern": "/MUTKILLMESSAGEV2.U",
+      "md5": "0f20deed3e1e3aa5ed28ae1b65b8e5fb"
+    },
+    {
+      "index": 92,
+      "pathPattern": "/MUTRETROLAR.U",
+      "md5": "96a3fb7c3eff53e31f3b70fed6e8a475"
+    },
+    {
+      "index": 93,
+      "pathPattern": "/NOOBFILTER.U",
+      "md5": "c488b79a80df806a87154ba7d056346b"
+    },
+    {
+      "index": 94,
+      "pathPattern": "/SHIVER014.U",
+      "md5": "caa8cd93c2eb551eafe76a498303f6fc"
+    },
+    {
+      "index": 95,
+      "pathPattern": "/CUSTOMBUYMENU.U",
+      "md5": "3853b656fa77ccfb72bfffb91bba9453"
+    },
+    {
+      "index": 96,
+      "pathPattern": "/KFCLASSICSND.U",
+      "md5": "99223ad9afebb8800790641ae66ce9ab"
+    },
+    {
+      "index": 97,
+      "pathPattern": "/KFDAMAGEPOPUP.U",
+      "md5": "db7d6296bd1442729f89d2187b07637e"
+    },
+    {
+      "index": 98,
+      "pathPattern": "/KFDOORMESSAGESV3.U",
+      "md5": "1cd07828a218039f0f7b6bba1649d780"
+    },
+    {
+      "index": 99,
+      "pathPattern": "/MUTVISIBLESPECSX.U",
+      "md5": "406061988a12d44603cd88ae6ed4d1fd"
+    },
+    {
+      "index": 100,
+      "pathPattern": "/PERKMINIMUM.U",
+      "md5": "1faaf3f92cd6630be0fe849abd7bfab7"
+    },
+    {
+      "index": 101,
+      "pathPattern": "/SKELLWEAPONS.U",
+      "md5": "01f83ecc07bcbaf27a3ae988f284b8db"
+    },
+    {
+      "index": 102,
+      "pathPattern": "/SUPERZOMBIEMUT.U",
+      "md5": "9c8ca5f9c2d075c5268cc57696914ff8"
+    },
+    {
+      "index": 103,
+      "pathPattern": "/WEAPONSWORKSHOPMUTATORLITE.U",
+      "md5": "2bf5cb7deb7786d43c09c75d4bfb7fd8"
+    },
+    {
+      "index": 104,
+      "pathPattern": "/AIMORDIEMUT.U",
+      "md5": "dc63264ca25b2e2645f63dfeea90262e"
+    },
+    {
+      "index": 105,
+      "pathPattern": "CWPMUT.U",
+      "md5": "82f2066729cf52d15e9b55e1e99e1807"
+    },
+    {
+      "index": 106,
+      "pathPattern": "/DOSHGRAB.U",
+      "md5": "51aeb3f59ab2579d091ad2ae1ed426d8"
+    },
+    {
+      "index": 107,
+      "pathPattern": "/FOUNDRYOBJ.U",
+      "md5": "74f63d0aa68949e723f1a6725960b02d"
+    },
+    {
+      "index": 108,
+      "pathPattern": "/GOLDENKRISS.U",
+      "md5": "3195fde7f6d4326699b1618f7ba6e348"
+    },
+    {
+      "index": 109,
+      "pathPattern": "/KFMONSTERSCALER.U",
+      "md5": "ce2d187b64bae81f0441e540044a1420"
+    },
+    {
+      "index": 110,
+      "pathPattern": "/KFREALTIMESHADOWS.U",
+      "md5": "9bf7063543c5aa7b1764fb24eb2ba9ea"
+    },
+    {
+      "index": 111,
+      "pathPattern": "/KFSHARECASH.U",
+      "md5": "7ae37e48716211fd94da2f51c96a7639"
+    },
+    {
+      "index": 112,
+      "pathPattern": "/KFSTATSX.U",
+      "md5": "8e04e218ba33026c0bee3634c6f94f1e"
+    },
+    {
+      "index": 113,
+      "pathPattern": "/MAGISTERSCOREBOARD.U",
+      "md5": "23ae8ece6e7208e6a9b8d3231a79ab92"
+    },
+    {
+      "index": 114,
+      "pathPattern": "/MUTHRMTRADER.U",
+      "md5": "8a52b12dc9b6f6eec6d3e2bef8adb91e"
+    },
+    {
+      "index": 115,
+      "pathPattern": "/MUTMUSICFIX.U",
+      "md5": "8e47d2e7ef0b704707af0d9a98188bb3"
+    },
+    {
+      "index": 116,
+      "pathPattern": "/PAWNBLOCKVOLUME.U",
+      "md5": "768eb2a337c5be4b08e1c1c1c55901bb"
+    },
+    {
+      "index": 117,
+      "pathPattern": "/RELOADOPTIONSMUT.U",
+      "md5": "a6165d027f56cf256b0c879b04b67e9f"
+    },
+    {
+      "index": 118,
+      "pathPattern": "/SCRNSTORYGAME.U",
+      "md5": "8f2e6b0c872f6f356504309f2ad320e3"
+    },
+    {
+      "index": 119,
+      "pathPattern": "/SPECIMENHPCONFIG.U",
+      "md5": "70ad0c2a090d875a350cd91689201254"
+    },
+    {
+      "index": 120,
+      "pathPattern": "/VOICEPACK_MALEDE.U",
+      "md5": "b4049dd3eec92956f7def8a52464df21"
+    },
+    {
+      "index": 121,
+      "pathPattern": "/VOICEPACK_MALERU.U",
+      "md5": "5d0ddea84268a293f484006bcda4a9ab"
+    },
+    {
+      "index": 122,
+      "pathPattern": "/KFCHARPUPPETS.U",
+      "md5": "4d8216b57a4827e16f422b663297366c"
+    },
+    {
+      "index": 123,
+      "pathPattern": "/KFEFFECTSPUPPETS.U",
+      "md5": "350dac9724bcbffb1f68f6c5a426b03a"
+    },
+    {
+      "index": 124,
+      "pathPattern": "/CYBEREFFECTSV4.U",
+      "md5": "8c60af812c071b8a120cd6a64e4968dd"
+    },
+    {
+      "index": 125,
+      "pathPattern": "/CYBERWEAPONSV4_1.U",
+      "md5": "870c603a9e0a8550d84394be336185f7"
+    },
+    {
+      "index": 126,
+      "pathPattern": "/SUPERZOMBIEMUT.U",
+      "md5": "58db4139e7095720cc381431736c053f"
+    }
+  ],
+  "readOnly": [
+    {
+      "index": 0,
+      "pathPattern": "/KFMUTATORS.U",
+      "md5": "984ba0cef9b57b5c2fad02d9ecea652a"
+    },
+    {
+      "index": 1,
+      "pathPattern": "/KF_VEHICLES_BD.U",
+      "md5": "d1ed6964dd0bcf68724381731cc14056"
+    },
+    {
+      "index": 2,
+      "pathPattern": "/KFBRUTESONLYMUT.U",
+      "md5": "2367c87f65526ad45f6d56874344b2b3"
+    },
+    {
+      "index": 3,
+      "pathPattern": "/KFBOTS.U",
+      "md5": "6f53e22f7a20322c9ce00d9a3c2fe2ed"
+    },
+    {
+      "index": 4,
+      "pathPattern": "/KFCUSTOMSHOPMUTV2.U",
+      "md5": "6000004188902ab60a4d097264b1593c"
+    },
+    {
+      "index": 5,
+      "pathPattern": "/KFMAXPLAYERS.U",
+      "md5": "240fc6647f386b5e3d9ffdd883d11c1d"
+    },
+    {
+      "index": 6,
+      "pathPattern": "/KFWEAPONPACK-BETA-V3.U",
+      "md5": "ed549468037cb18aaad9bbde2f68bc74"
+    },
+    {
+      "index": 7,
+      "pathPattern": "/MAC10MUT.U",
+      "md5": "49964b5bb36f482884292deecba00977"
+    },
+    {
+      "index": 8,
+      "pathPattern": "/DOOM3KFBETA2.U",
+      "md5": "1b8e91d925b76d5a9b16fc422f9da1e4"
+    },
+    {
+      "index": 9,
+      "pathPattern": "/KFBLEEDOUT.U",
+      "md5": "0e76eeb76ebdb7d6415e96b36b88c698"
+    },
+    {
+      "index": 10,
+      "pathPattern": "/KFWEAPONPACK-BETA-V48.U",
+      "md5": "d84a14994b0b4341da11845b01e90e62"
+    },
+    {
+      "index": 11,
+      "pathPattern": "/FATALE.U",
+      "md5": "dab9ff69076b3bf988c6bd9bae96ae06"
+    },
+    {
+      "index": 12,
+      "pathPattern": "/HELLFIRE.U",
+      "md5": "ee70070ebae7f4fbef2ae9ddc4388d61"
+    },
+    {
+      "index": 13,
+      "pathPattern": "/TOPVIEW.U",
+      "md5": "95fa3de13a66a03d86ab81dc8b41aea1"
+    },
+    {
+      "index": 14,
+      "pathPattern": "/USP.U",
+      "md5": "49aa607987a48c956d12929f85331532"
+    },
+    {
+      "index": 15,
+      "pathPattern": "/TRADERMANAGER.U",
+      "md5": "ae87f10275c323e7761e2e7090ac3b23"
+    }
+  ]
+}

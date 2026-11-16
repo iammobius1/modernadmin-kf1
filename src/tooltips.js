@@ -2,20 +2,19 @@
 (() => {
   'use strict';
   const byId={
-    'catalog-scope':'Separate useful WebAdmin controls/readouts from research candidates and commands outside the product scope.',
-    'catalog-execution':'Filter by what was actually inspected or executed. A returned value alone does not validate its meaning.',
-    'catalog-meaning':'Filter by semantic evidence: unknown, supported by implementation, or an observed effect.',
     refresh:'Refresh session values and the visible player list or console output. Player selections require confirmation before being discarded.',
     'restart-level':'Restart the current level through the stock handler after confirmation; connected players are affected.',
     'read-diagnostics':'Run eleven read-only console queries. Replies also appear in the shared WebAdmin console buffer.',
     'change-map':'Review the staged game type, map and optional seasonal setting, then confirm one session load.',
     'confirm-map':'Apply the staged settings and load the selected session now. All players are affected.',
     'read-theme':'Read configured next-map appearance and active monster collection; does not change either.',
+    'include-theme':'Include a raw SET appearance change before travel. This can restrict perk/stat progression until a server process restart; map travel does not clear it.',
     'console-refresh':'Fetch the game\'s recent shared console buffer without sending a command.',
     'console-mode':'Choose a chat announcement or a console command. This choice is remembered for this address in this browser.',
     'console-output-mode':'Filter displayed replies only. Hiding WebAdmin replies also hides command errors and diagnostic results.',
     'console-format':'Readable mode explains recognized values and keeps unknown output unchanged. Raw mode preserves the original text.',
-    'command-preset':'Insert a command into the input without executing it. Review its description before sending.',
+    'command-insert':'Copy the selected command into the input. This does not execute it.',
+    'command-category':'Choose common server administration, the full whitelist-compatible list, or experimental headless server commands. The selected category is remembered for this address; it does not validate manually typed commands.',
     'auto-refresh':'Refresh in the background at this interval; pauses for edits, hidden tabs and confirmations.',
     'export-history':'Download locally recorded activity and match observations as JSON; does not query the server.',
     'clear-history':'Clear history stored by this browser for this WebAdmin address.',
@@ -47,15 +46,17 @@
     try{
       const url=new URL(link.getAttribute('href').replace(/^#/,''),location.href);
       const page=url.searchParams.get('Page')||url.pathname.split('/').pop();
-      const filter=url.searchParams.get('Filter')||link.textContent.trim();
-      return sections[page]||(page==='defaults_rules'?(groups[filter.toLowerCase()]||'Open the '+filter+' settings supplied by this game type.'):'Open the '+link.textContent.trim()+' administration section.');
+      const label=link.dataset.originalLabel||link.textContent.trim();
+      const filter=url.searchParams.get('Filter')||label;
+      const hint=sections[page]||(page==='defaults_rules'?(groups[filter.toLowerCase()]||'Open the '+filter+' settings supplied by this game type.'):'Open the '+label+' administration section.');
+      return (label!==link.textContent.trim()?'Server section: '+label+'\n':'')+hint;
     }catch{return 'Open this configuration section.';}
   }
-  function scan(){for(const c of document.querySelectorAll('button,input[type=submit],input[type=reset],select,input[type=checkbox],#section-menu .section-tabs a')){
+  function scan(){for(const c of document.querySelectorAll('button,input[type=submit],input[type=reset],select,input[type=checkbox],#section-menu .section-tabs a,#section-menu .section-organizer a')){
     if(c.title){if(!c.hasAttribute('aria-description'))c.setAttribute('aria-description',c.title);continue;}
-    let hint=c.matches('#section-menu .section-tabs a')?sectionHint(c):byId[c.id]||byName[c.name];
+    let hint=c.matches('#section-menu .section-tabs a,#section-menu .section-organizer a')?sectionHint(c):byId[c.id]||byName[c.name];
     if(!hint&&/^(Kick|Ban|Session)\d+$/i.test(c.name))hint=c.name.startsWith('Kick')?'Select this player for disconnection. Apply player actions to submit.':c.name.startsWith('Session')?'Select this player for a session ban. Apply player actions to submit.':'Select this player for a persistent ban. Apply player actions to submit.';
-    if(!hint&&c.closest('#console-form')&&c.type==='submit')hint='Send the input using the selected chat or command mode. Commands require confirmation.';
+    if(!hint&&c.closest('#console-form')&&c.type==='submit')hint='Send the input using the selected chat or command mode. Commands run without confirmation.';
     if(!hint&&c.closest('#artwork-form')&&c.type==='submit')hint='Apply and remember these artwork choices on this browser.';
     if(!hint&&c.value==='cancel')hint='Close this confirmation without loading another session.';
     if(!hint&&c.type==='reset')hint='Reset this form to its loaded values; does not change the server.';

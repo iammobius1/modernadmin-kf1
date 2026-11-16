@@ -1,5 +1,16 @@
 # Command validation ledger
 
+For static progression restrictions, package eligibility and the distinction
+from VAC, see [Eligibility and VAC boundaries](ELIGIBILITY-AND-VAC.md).
+
+**Static eligibility correction:** ordinary raw config SET commands can reach
+`UObject::StaticExec`, which writes the process-wide `GKilledChild` progression
+sentinel after applying a resolved property. Config metadata alone does not
+exempt that path. The lifecycle observations below verify changes/persistence,
+not perk or achievement progression. No sentinel-triggering runtime test was
+performed for this correction. Stock form handlers and raw console SET must be
+assessed by their actual implementation rather than grouped by setting name.
+
 Recorded 2026-11-11 against an authorized, empty Linux KF1 1.0.6.5 private server.
 This extends the earlier 724 read probes with configuration writes, map travel,
 process restarts, seasonal changes and route-specific command probes. It does not
@@ -27,9 +38,13 @@ objects or initialization that already happened. Normal next-map application is
 preferable for voting changes. Startup and travel URL options remain authoritative
 for settings that initialization reads from the URL.
 
-The normal catalog now includes GET, GETALL and SET templates for these properties.
-SET templates require replacing `<value>`; selecting one never executes it.
-Each record documents meaning, limits and the tested lifecycle separately.
+The research catalog retains GET, GETALL and SET templates for these properties.
+The progression review withdrew SET templates from whitelist-compatible suggestions.
+The complete audit now offers them through Experimental suggestions,
+which selects that category and its warning. Functional evidence remains visible alongside
+the process restriction; this is not progression clearance.
+Each record documents meaning, limits and the tested lifecycle separately; see
+[the complete progression pass](COMMAND-PROGRESSION.md).
 
 ## Stock handler controls
 
@@ -82,9 +97,12 @@ context: a token can be a nested option rather than a standalone command.
 
 ## Generic SET is not a universal safe escape hatch
 
-Native UGameEngine::Exec checks property flags during SET. On the inspected Linux
+The original trial examined UGameEngine::Exec property flags during SET. On the inspected Linux
 build, branches for properties lacking Config/GlobalConfig flags write the GCDKS
 global. The full downstream meaning of that global was not established here.
+Subsequent tracing found the separate Core GKilledChild write described at the top of
+this ledger: ordinary config SET can reach it too. The earlier config-only selection
+did not establish progression safety.
 It was neither reset nor bypassed. These trials used source-declared config or
 globalconfig properties only. Known cheats-used writes, spawning, arbitrary
 gameplay-state changes and binary/package patches were not trialed.

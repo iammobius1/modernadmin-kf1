@@ -164,6 +164,7 @@
     for (const child of doc.body.childNodes) result.append(copy(child));
     destination.replaceChildren(result);
     M.panels.normalize(destination, fromRoute, destination.id === "section-menu");
+    if (destination.id === "section-menu" && fromRoute.split("?")[0] === "defaults_menu") M.sectionOrganization.enhance(destination, fromRoute);
   }
 
   async function submitForm(event) {
@@ -266,10 +267,10 @@
     const text = $("console-input").value.trim();
     if (!text || state.busy) return;
     const isChat = $("console-mode").value === "chat";
-    if (!isChat && !window.confirm("Execute this console command? It may change the running game or configuration.")) return;
+    const commandCategory = $("command-category").value;
     action(async () => {
       await M.command(isChat ? `say ${text}` : text);
-      M.consoleUI.sent(text, isChat);
+      M.consoleUI.sent(text, isChat, commandCategory);
       $("console-input").value = "";
       await refreshConsole(); notice("Sent. Review the console output for the result.");
     });

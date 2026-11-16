@@ -2,6 +2,24 @@
 
 ## 0.8.0-dev - unreleased
 
+- Added optional configuration-navigation folders, section aliases, ordering,
+  collapse memory, drag handles, keyboard/touch alternatives, and JSON import/export/reset.
+- Stored per browser origin, WebAdmin path and game type. Unknown sections remain
+  ungrouped; missing sections keep their preferences without becoming new links.
+- Preserved stock form submissions, permissions and legacy WebAdmin behavior.
+  No gameplay package changes, per-plugin mappings or additional runtime dependencies.
+- Added bounded import validation, inert text rendering and tab-local fallback
+  for unavailable storage, including quota failures with an older saved layout.
+- Added synthetic desktop/mobile screenshots and browser/unit coverage.
+
+- Render stock PlayInfo settings in ordered rows with aligned labels, controls and
+  help; keep the same sequence on mobile instead of wrapping into unrelated columns.
+- Show registered class identities beside mutators sharing a display name,
+  including accessible names. Keep distinct classes selectable; omit exact repeats.
+
+- Preserve plugin-supplied PlayInfo descriptions as generic field help and hover
+  text, including checkbox fields and stock nonbreaking-space encoding.
+
 - Validated 21 config/globalconfig properties with immediate readback, normal map travel and process
   restart, restoring original INI files and map after private-server trials.
 - Confirmed Summer/Halloween collections, stock chat, pause/unpause and the WebAdmin pause-gate bypass.

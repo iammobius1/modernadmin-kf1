@@ -6,7 +6,7 @@ async function writes(request){return (await(await request.get('/__state')).json
 async function queue(page){await page.getByRole('listbox',{name:'Maps in rotation'}).getByText('KF-BioticsLab',{exact:true}).click();await page.locator('[name=MoveMap][value=Up]').click();}
 test('fresh console page restores command library and offers suggestions on empty focus',async({page})=>{
   await ready(page,'console');await page.locator('#console-mode').selectOption('command');await page.reload();await expect(page.locator('#connection')).toHaveText('Connected');await page.evaluate(()=>ModernAdmin.admin.navigate('console'));
-  await expect(page.locator('#command-library')).toBeVisible();await page.locator('#console-input').focus();await expect(page.locator('#command-suggestions')).toContainText('getmaxtickrate');
+  await expect(page.locator('#command-library')).toBeVisible();await page.locator('#console-input').focus();await expect(page.locator('#command-suggestions')).toContainText('Tick rate limit');
 });
 test('restored browser select is synchronized when console opens',async({page})=>{await ready(page);await page.evaluate(()=>document.querySelector('#console-mode').value='command');await page.evaluate(()=>ModernAdmin.admin.navigate('console'));await expect(page.locator('#command-library')).toBeVisible();});
 test('console reply filter persists and does not erase underlying output',async({page})=>{

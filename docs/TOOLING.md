@@ -25,12 +25,15 @@ run SteamCMD, compile game code or change configuration.
 One bundled template uses an existing UWeb route; it does not assume KF can serve arbitrary JS
 files. The browser runs the UI while the existing game handlers execute administration actions.
 
-The large command metadata index is gzip-compressed with Node's built-in `zlib`, embedded in that
-same template, and decoded asynchronously with the browser's built-in `DecompressionStream` API.
-This keeps the legacy server's template smaller without a network dependency or compression library.
-Current Firefox and Chromium are covered by tests. A browser without this API shows a catalog-loading
-error while the core UI and curated commands remain available. No Python or research tools are needed
-to build from the checked-in factual command index; raw game source and binaries are not distributed.
+The build validates the checked-in command evidence and embeds only the three curated suggestion
+categories. The full research catalog and query builder are not shipped to the browser; there is no
+catalog decompression step. Research stays in repository data and generated Markdown references.
+No Python or raw game source/binaries are needed to build.
+
+The build also checks every offered command for a specific short description and output-handling
+decision. Run `node tools/command-presentation.cjs` after changing presentation facts to regenerate
+`docs/COMMAND-PRESENTATION.md`; a unit test detects a stale report. This review uses the checked-in
+sanitized evidence and adds no server connection or runtime dependency.
 
 ## Install and distribute
 

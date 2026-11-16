@@ -1,13 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const {test,expect}=require('@playwright/test');
-test('catalog separates execution, meaning and product use without promoting research',async({page,request})=>{
- await ready(page,'console');await page.locator('#catalog-summary').click();await expect(page.locator('#catalog-results tr')).toHaveCount(20);
- await page.locator('#catalog-scope').selectOption('candidate');await page.locator('#catalog-execution').selectOption('response');await page.locator('#catalog-meaning').selectOption('unknown');await page.locator('#catalog-search').fill('bUsedCheats');
- await expect(page.locator('#catalog-results')).toContainText('ONLY class defaults');await expect(page.locator('#catalog-results')).toContainText('Purpose suggested');await expect(page.locator('#catalog-results button')).toHaveCount(0);
- await page.locator('#catalog-search').fill('');await page.locator('#catalog-scope').selectOption('control');await page.locator('#catalog-execution').selectOption('lifecycle');await page.locator('#catalog-meaning').selectOption('observed');
- await expect(page.locator('#catalog-results tr')).toHaveCount(8);await expect(page.locator('#catalog-results')).toContainText('Reboot persistence');await page.locator('#catalog-results button').first().click();expect(await writes(request)).toHaveLength(0);
- expect(await page.locator('#command-preset').textContent()).not.toContain('bUsedCheats');
-});
 test.beforeEach(async({request})=>request.post('/__reset',{form:{friendly:'1'}}));
 async function ready(page,route){await page.goto('/ServerAdmin/');await expect(page.locator('#connection')).toHaveText('Connected');if(route)await page.evaluate(r=>ModernAdmin.admin.navigate(r),route);}
 async function writes(request){return(await(await request.get('/__state')).json()).writes;}
@@ -33,18 +25,51 @@ test('readable output is optional, persistent and text-safe',async({page})=>{
   await page.evaluate(s=>ModernAdmin.consoleUI.setOutput(s),raw);await expect(page.locator('#console-output')).toHaveText(raw);await page.locator('#console-format').selectOption('readable');await expect(page.locator('#console-output')).toContainText('7 (Hell on Earth)');await expect(page.locator('#console-output img')).toHaveCount(0);await page.locator('#console-format').selectOption('raw');await expect(page.locator('#console-output')).toHaveText(raw);await page.locator('#console-format').selectOption('readable');await page.reload();await expect(page.locator('#console-format')).toHaveValue('readable');
 });
 for(const mode of ['chat','command'])test('console remembers '+mode+' across a fresh load',async({page})=>{await ready(page,'console');await page.locator('#console-mode').selectOption(mode);await page.reload();await expect(page.locator('#connection')).toHaveText('Connected');await page.evaluate(()=>ModernAdmin.admin.navigate('console'));await expect(page.locator('#console-mode')).toHaveValue(mode);});
-test('catalog includes all research, disables excluded entries and inserts verified reads without sending',async({page,request})=>{
-  await ready(page,'console');await expect(page.locator('#catalog-summary')).toContainText('1378');await page.locator('#catalog-summary').click();await page.locator('#catalog-scope').selectOption('all');await page.locator('#catalog-search').fill('EnableCheats');await expect(page.locator('#catalog-results')).toContainText('Excluded');await expect(page.locator('#catalog-results button')).toHaveCount(0);
-  await page.locator('#catalog-search').fill('getall KFMod.KFGameType GameDifficulty');await page.locator('#catalog-results button').first().click();await expect(page.locator('#console-input')).toHaveValue('getall KFMod.KFGameType GameDifficulty');expect(await writes(request)).toHaveLength(0);expect(await page.locator('#command-preset option').count()).toBe(83);
+
+test('readable values use returned KF classes and Raw restores the exact shared output',async({page,request})=>{
+ await ready(page,'console');
+ const raw='> WebAdmin: 0) KFPlayerReplicationInfo KF-Farm.Player0.Score = 1250\n> WebAdmin: 0) KFPlayerReplicationInfo KF-Farm.Player0.Ping = 12\n> WebAdmin: 0) KFGameType KF-Farm.Game.KFGameLength = 2\n> WebAdmin: 0) KFGameType KF-Farm.Game.MaxMonsters = 30\n> WebAdmin: 60.000000';
+ await page.evaluate(text=>ModernAdmin.consoleUI.setOutput(text),raw);await page.locator('#console-format').selectOption('readable');
+ await expect(page.locator('#console-output')).toContainText('Cash: 1250');await expect(page.locator('#console-output')).toContainText('approximately 48 ms (raw: 12)');
+ await expect(page.locator('#console-output')).toContainText('Game length: Long (2)');await expect(page.locator('#console-output')).toContainText('Max monsters (game state): 30');
+ await expect(page.locator('#console-output')).toContainText('> WebAdmin: 60.000000');await page.locator('#console-format').selectOption('raw');
+ expect(await page.locator('#console-output').textContent()).toBe(raw);expect(await writes(request)).toHaveLength(0);
 });
-test('query builder accepts explicit reads and rejects command separators',async({page,request})=>{
-  await ready(page,'console');await page.locator('#catalog-summary').click();await page.locator('#research-query summary').click();await page.locator('#query-class').fill('KFMod.KFGameType');await page.locator('#query-property').fill('GameDifficulty');await page.locator('#build-query').click();await expect(page.locator('#console-input')).toHaveValue('getall KFMod.KFGameType GameDifficulty');await page.locator('#query-property').fill('GameDifficulty; quit');await page.locator('#build-query').click();await expect(page.locator('#notice')).toContainText('no command separators');expect(await writes(request)).toHaveLength(0);
+
+test('expanded readable meanings and picker descriptions preserve raw output without requests',async({page,request})=>{
+ await ready(page,'console');await page.locator('#console-mode').selectOption('command');
+ await page.locator('#command-category').selectOption('compatible');
+ const rows=[
+  ['xVotingHandler','MidGameVotePercent','51'],['KFGameType','TimeLimit','20'],
+  ['LevelInfo','PauseDelay','45'],['LevelInfo','NetMode','NM_DedicatedServer'],
+  ['KFGameType','ZedTimeSlomoScale','0.200000'],['KFPlayerReplicationInfo','PlayerHealth','0'],
+  ['KFGameReplicationInfo','EndGameType','2'],['KFGameReplicationInfo','ServerName','True'],
+  ['KFGameReplicationInfo','ServerName','ET_None'],['OtherMod.KFGameType','GameDifficulty','7']
+ ];
+ const raw=rows.map(([type,property,value])=>'> WebAdmin: 0) '+type+' KF-Farm.Object0.'+property+' = '+value).join('\n');
+ await page.evaluate(text=>ModernAdmin.consoleUI.setOutput(text),raw);await page.locator('#console-format').selectOption('readable');
+ for(const text of ['Mid-game vote participation: 51%','Configured time limit: 20 minutes','Pause start (level clock): 45 seconds on game clock',
+  'Network mode: Dedicated server (NM_DedicatedServer)','Zed Time speed scale: 0.200000x (20%)','Health (sampled): 0',
+  'Match result: Win (2)','Server name: True','Server name: ET_None','Game Difficulty: 7'])await expect(page.locator('#console-output')).toContainText(text);
+ await page.locator('#command-search').fill('no pawn');
+ await expect(page.locator('#command-preset option')).toHaveCount(1);
+ await page.locator('#command-preset').selectOption({label:'Health (sampled) - Players'});
+ await expect(page.locator('#command-summary')).toContainText('Zero also occurs when the player has no pawn.');
+ await expect(page.locator('#command-syntax')).toHaveText('getall KFMod.KFPlayerReplicationInfo PlayerHealth');
+ await page.locator('#command-search').fill('');
+ await page.locator('#command-preset').selectOption({label:'Configured time limit - Game'});
+ await expect(page.locator('#command-summary')).toContainText('minutes, not the remaining clock');
+ await page.locator('#console-input').fill('no pawn');
+ await expect(page.locator('#command-suggestions')).toContainText('Health (sampled) - Players');
+ await page.locator('#console-format').selectOption('raw');expect(await page.locator('#console-output').textContent()).toBe(raw);
+ expect(await writes(request)).toHaveLength(0);
 });
-test('validated config templates explain overrides and insert without a server write',async({page,request})=>{
- await ready(page,'console');await page.locator('#catalog-summary').click();await page.locator('#catalog-search').fill('set KFMod.KFGameType MaxPlayers');
- await expect(page.locator('#catalog-results')).toContainText('overrode it to six');await expect(page.locator('#catalog-results')).toContainText('1-6');
- await page.locator('#catalog-results button').click();await expect(page.locator('#console-input')).toHaveValue('set KFMod.KFGameType MaxPlayers <value>');expect(await writes(request)).toHaveLength(0);
- await page.locator('#catalog-search').fill('getall xVoting.xVotingHandler bMapVote');await expect(page.locator('#catalog-results')).toContainText('defaults only');
- await page.locator('#catalog-search').fill('pause');await expect(page.locator('#catalog-results')).toContainText('bAdminCanPause=False');
+
+
+test('appearance confirmation explains process restriction and cancelling sends no mutation',async({page,request})=>{
+ await ready(page,'current_game');await expect(page.locator('#appearance-progression')).toContainText('until the server process restarts');await page.locator('#include-theme').check();await page.locator('#change-map').click();
+ await expect(page.locator('#confirmation-text')).toContainText('Loading the next map does not clear');await page.locator('#confirmation button[value=cancel]').click();expect(await writes(request)).toHaveLength(0);
+ await page.locator('#include-theme').uncheck();await page.locator('#change-map').click();await expect(page.locator('#confirmation-text')).not.toContainText('raw SET');await page.locator('#confirmation button[value=cancel]').click();expect(await writes(request)).toHaveLength(0);
 });
+
 test('all rendered action buttons have tooltip descriptions across core pages',async({page})=>{await ready(page);for(const route of ['console','current_players','current_bots','current_mutators','defaultsframe','defaults_rules','defaults_ippolicy','defaults_votinggameconfig','admins_account','history','appearance']){await page.evaluate(r=>ModernAdmin.admin.navigate(r),route);await expect.poll(()=>page.locator('button:visible,input[type=submit]:visible,input[type=reset]:visible').evaluateAll(nodes=>nodes.filter(n=>!n.title||n.title.length<12).map(n=>n.name||n.id||n.textContent))).toEqual([]);}});

@@ -1,80 +1,77 @@
-// SPDX-License-Identifier: GPL-3.0-only
-// Generate the public reference from factual inventory and explicit evidence assessments.
+﻿// SPDX-License-Identifier: GPL-3.0-only
+// Generate evidence tables and the complete suggestion list from one disposition model.
 const fs=require('node:fs'),path=require('node:path');
-const data=require('../src/command-evidence.js').enrich(require('../src/command-data.js'));
+const evidence=require('../src/command-evidence.js'),data=evidence.enrich(require('../src/command-data.js'));
 const escape=text=>String(text).replaceAll('|','\\|').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('`','&#96;');
-const counts={};for(const r of data.records)counts[r.use.code]=(counts[r.use.code]||0)+1;
-let doc=`# Command evidence and WebAdmin scope
+const counts={};for(const r of data.records)counts[r.disposition.category]=(counts[r.disposition.category]||0)+1;
+const categoryCounts=Object.fromEntries(Object.entries(evidence.categories).map(([k,v])=>[k,v.commands.length]));
+const link=r=>{const p=r.disposition.property;const ref=p?p.source:r.source;return ref.startsWith('native/')?'Pinned Linux binary: '+ref:'[implementation](https://github.com/InsultingPros/KillingFloor/blob/main/'+ref+(p?'#L'+p.line:'')+')';};
+const intro=`The bounded inventory contains **${data.records.length} records**, including inherited declarations,
+aliases and parser fragments. These are not ${data.records.length} distinct usable commands.
+The console offers **${categoryCounts.compatible} whitelist-compatible** and **${categoryCounts.experimental} Experimental**
+complete invocations. **Server administration** is a ${categoryCounts.administration}-command convenience subset of
+Whitelist-compatible, not a separate progression assessment. The catalog and research builder are
+repository references only, not browser features. Every record has a product disposition and evidence; there is no unassessed
+candidate fallback. A missing decision fails the build.
 
-This catalog separates discovery from a useful WebAdmin feature. It retains the complete bounded
-research inventory, including client commands and unsafe or unavailable candidates. The normal
-command suggestions contain only explicitly promoted controls and useful readouts. A command that
-merely returns a value is not automatically promoted.
+Scope: stock Linux KF1 1.0.6.5, dedicated KFGameType, stock WebAdmin and required admin privileges.
+This is a static routing/implementation assessment informed by the recorded live tests.
+It is not a claim that every command was executed, every client outcome was measured,
+or Valve/Tripwire certified progression. Historical test conditions remain explicit.
 
-## Independent assessments
+See [the audit and concrete exclusion proofs](COMMAND-AUDIT.md),
+[dispatch analysis](COMMAND-ROUTING.md), [progression](COMMAND-PROGRESSION.md)
+and [configuration lifecycle tests](COMMAND-VALIDATION.md).
 
-| Assessment | Evidence recorded |
-| --- | --- |
-| Execution | Script/handler inspection, native parser inspection, live response, tested write/readback, unavailable, or no response confirmed. |
-| Meaning | Not validated, supported by implementation, or an observed effect. Execution success alone does not establish semantics. |
-| Tested conditions | Empty/populated server, defaults versus instances, map travel, restoration and untested lifecycle boundaries. |
-| Effects / safety | Read-only inspection, known state change, observed performance cost, known risk or unknown effects. |
-| WebAdmin use | Useful readout, control, research candidate, or excluded/outside scope. Promotion requires a specific operator purpose. |
-
-These are separate axes, not a single bronze/silver/gold badge. Whitelist eligibility and persistent
-perk progression are not certified. VAC status and a false class-default cheats flag do not prove them.
-
-## Current scope
-
-${Object.entries(counts).map(([key,value])=>'- '+key+': '+value).join('\n')}
-
-The current operator list has 55 readouts and 27 controls: existing diagnostics, all four
-seasonal variants, stock SAY/PAUSE, and GET/GETALL/SET forms for 21 configuration properties.
-The configuration writes were checked immediately, across map travel, and across process restart.
-See [the validation ledger](COMMAND-VALIDATION.md) for actual effects, routing evidence,
-URL precedence, absent voting-handler instances and the remaining client-test boundaries.
-
-All 1,317 original research entries remain represented. Additional exact invocations bring the
-catalog to 1,378 records. WebAdmin spectator internals are separated from useful player/server
-readouts. The query builder remains a separate, collapsed research tool; syntactically valid
-queries are not automatically useful or inexpensive.
-
-## Promotion criteria
-
-1. Establish that the exact invocation is reachable through stock WebAdmin with the relevant privileges.
-2. Identify a useful per-instance administration purpose; client rendering, arbitrary engine internals,
-   and unrelated server orchestration do not belong in the operator UI.
-3. Establish the meaning of the result or effect, distinguishing class defaults from active objects.
-4. Inspect side effects and eligibility implications before any live mutation. Do not trial known cheats
-   just to obtain a stronger verification label.
-5. For controls, test the intended change, readback, timing and restoration in an authorized empty instance.
-   Record restart/map-travel persistence only when actually tested. For readouts, document timing and scope.
-6. Promote explicitly in command-evidence.js and retain remaining uncertainties alongside the feature.
-
-## Research coverage
-
-${Object.entries(data.meta).map(([key,value])=>'- '+key+': '+value).join('\n')}
-
-The script scan indexes exec declarations and overrides. Native inspection covers named Exec/StaticExec
-symbols, including thunks, and their direct ParseCommand tokens. Tokens can be subcommands; script execs
-can require a client or player. Arbitrary loaded native libraries and the open-ended class/property
-argument space are not exhaustively verified by this inventory.
-
-Published [KF1 scripts](https://github.com/InsultingPros/KillingFloor) and the installed binary informed
-the audit. The [stock WebAdmin handler](https://github.com/InsultingPros/KillingFloor/blob/main/XWebAdmin/Classes/xWebQueryCurrent.uc)
-has its own routing and privilege checks. The broad original sweep used audited read probes. The new authorized private trials also exercised
-21 config/globalconfig properties, stock pause/chat and Summer/Halloween map changes.
-OBJ CLASSES/LINKERS returned large dumps and slowed the shared log; they remain unsuitable for routine
-use. MEM returned no confirmed reply; MEMSTAT reported unavailable. No game packages or binaries were changed.
-
-This document is generated by node tools/command-reference.cjs from the checked-in factual index and
-explicit evidence rules. Raw source bodies, binaries, private values and credentials are not included.
-
-## Per-entry evidence
-
-| Command / context | WebAdmin use | Execution | Meaning | Tested conditions | Effects / safety | Source |
-| --- | --- | --- | --- | --- | --- | --- |
+${Object.entries(counts).map(([k,v])=>'- '+k+': '+v+' catalog records').join('\n')}
 `;
-for(const r of data.records){const source=r.source.startsWith('native/')?'Binary '+r.source:'[implementation](https://github.com/InsultingPros/KillingFloor/blob/main/'+r.source+')';doc+='| `'+escape(r.command)+'` ('+escape(r.context)+') | '+escape(r.use.text+': '+r.use.reason)+' | '+escape(r.execution.text)+' | '+escape(r.meaning.text)+' | '+escape(r.conditions)+' | '+escape(r.effects.text)+' | '+source+' |\n';}
-fs.writeFileSync(path.join(__dirname,'../docs/COMMAND-CATALOG.md'),doc);
-console.log(JSON.stringify({entries:data.records.length,scope:counts}));
+let decisions='# Every catalog entry: route, progression and console category\n\n'+intro+`
+## Per-entry decisions
+
+Aliases name the complete invocation offered in console suggestions. Families require choosing
+a full suggestion rather than typing an incomplete command. Excluded rows explain the
+receiver mismatch, missing output, inactive subsystem or concrete product limitation.
+An exclusion is not automatically a graylist or VAC claim.
+
+| Entry / context | WebAdmin route | Progression through that route | Category / complete invocation | Purpose or exclusion proof | Evidence |
+| --- | --- | --- | --- | --- | --- |
+`;
+for(const r of data.records){const d=r.disposition,q=r.routing;decisions+='| `'+escape(r.command)+'` ('+escape(r.context)+') | '+escape(q.label+': '+q.detail)+' | '+escape(q.progression)+' | '+escape(d.category+(d.canonical?' — '+d.canonical:' — '+d.kind))+' | '+escape(d.purpose)+' | '+escape(d.basis)+'; '+link(r)+' |\n';}
+let catalog='# Command evidence and WebAdmin scope\n\n'+intro+`
+## Evidence axes
+
+Category, historical execution, meaning, effects and progression are independent.
+Experimental includes useful server diagnostics as well as mutations; inclusion does not
+mean a command necessarily graylists. Whitelist-compatible reads cannot certify the absence
+of an existing restriction. Defaults-only stats queries do not inspect connected players.
+Commands and output can contain secrets; no live values are bundled here.
+
+The 712 property records have declaration-owner/type/location metadata in
+command-property-facts.json. Its sites are lexical reference locations, including unrelated
+same-named members; they are navigation aids, not a resolved data-flow or callgraph proof.
+The curated purposes in command-disposition.js supply the product interpretation.
+The 434 script declarations retain bounded body metadata separately.
+The 162 native tokens retain their dispatcher context.
+
+This file and COMMAND-DECISIONS.md are generated by node tools/command-reference.cjs.
+The optional property/body audit tools accept locally supplied reference material;
+they are not build dependencies. No proprietary bodies, live configs or credentials
+are distributed.
+
+## Complete suggestions
+
+Selecting or inserting a suggestion never sends it. Experimental has the persistent inline
+warning requested by the owner and no confirmation dialog. EXIT stops the game and WebAdmin;
+recovery requires SSH/service control. Commands with disk/log output say where to look.
+
+`;
+for(const [key,v]of Object.entries(evidence.categories)){catalog+='### '+v.label+'\n\n| Full invocation | Purpose / limits |\n| --- | --- |\n';for(const [c,d]of v.commands)catalog+='| `'+escape(c)+'` | '+escape(d)+' |\n';catalog+='\n';}
+catalog+=`## Per-entry historical evidence
+
+| Command / context | Category | Execution | Meaning | Tested conditions | Effects | Declared-body progression / limits | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+`;
+for(const r of data.records)catalog+='| `'+escape(r.command)+'` ('+escape(r.context)+') | '+escape(r.disposition.category)+' | '+escape(r.execution.text)+' | '+escape(r.meaning.text)+' | '+escape(r.conditions)+' | '+escape(r.effects.text)+' | '+escape(r.progression.label+': '+r.progression.detail+' Lifetime: '+r.progression.lifetime+' Limits: '+r.progression.limits)+' | '+link(r)+' |\n';
+fs.writeFileSync(path.join(__dirname,'../docs/COMMAND-CATALOG.md'),catalog);
+fs.writeFileSync(path.join(__dirname,'../docs/COMMAND-DECISIONS.md'),decisions);
+console.log(JSON.stringify({entries:data.records.length,records:counts,suggestions:categoryCounts}));

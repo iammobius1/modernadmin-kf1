@@ -79,10 +79,10 @@
         </section>
         <section id="zed-controls" class="panel">
           <h2>Zed appearance</h2>
-          <p class="muted">Optionally save a seasonal setting before loading the next session.</p>
+          <p class="field-note" id="appearance-progression">Applying appearance uses raw SET and can block perk/stat progression until the server process restarts. Loading another map does not clear it. To avoid that path, edit SpecialEventType in the server configuration while stopped.</p>
           <dl class="theme-state"><div><dt>Active collection</dt><dd id="active-theme">Not checked</dd></div><div><dt>Next-map setting</dt><dd id="next-theme">Not checked</dd></div></dl>
           <div id="theme-form">
-            <label class="check-label"><input id="include-theme" type="checkbox"> Apply appearance with this session</label>
+            <label class="check-label"><input id="include-theme" type="checkbox" aria-describedby="appearance-progression"> Apply appearance with this session (affects progression)</label>
             <label for="theme-select">Next-map appearance</label>
             <select id="theme-select">
               <option value="ET_None">Regular</option>
@@ -104,21 +104,26 @@
       </section>
       <section id="console-section" class="panel" hidden>
         <div class="console-toolbar"><label>Show<select id="console-output-mode"><option value="all">All output</option><option value="chat">Hide WebAdmin replies</option><option value="replies">WebAdmin replies only</option></select></label><label>Format<select id="console-format"><option value="raw">Raw</option><option value="readable">Readable explanations</option></select></label><label class="console-search">Filter output<input id="console-filter" type="search" placeholder="Find text in recent output"></label><button id="console-refresh" type="button" class="secondary">Refresh output</button></div>
-        <p class="field-note">The game shares this rolling buffer across administrators. Diagnostics, seasonal-setting reads and optional history-clock queries also produce WebAdmin replies. The Show filter is saved on this browser; hiding replies also hides manual command results and errors. Readable format explains recognized properties; unknown text and unattributed numbers stay unchanged. Raw output is always available. These are display options, not a separate chat archive.</p>
+        <details class="console-about"><summary>About console output</summary><p class="field-note">The game shares this rolling buffer across administrators. Diagnostics, seasonal-setting reads and optional history-clock queries also produce WebAdmin replies. The Show filter is saved on this browser; hiding replies also hides manual command results and errors. Readable format explains recognized properties; unknown text and unattributed numbers stay unchanged. Raw output is always available. These are display options, not a separate chat archive.</p></details>
         <pre id="console-output" class="console-output" tabindex="0" aria-label="Recent console output"></pre>
         <form id="console-form"><div class="console-entry"><select id="console-mode" aria-label="Send as"><option value="chat">Chat announcement</option><option value="command">Console command</option></select><div class="command-input"><input id="console-input" aria-label="Message or command" type="text" maxlength="200" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="command-suggestions" aria-expanded="false"><div id="command-suggestions" role="listbox" hidden></div></div><button type="submit">Send</button></div></form>
-        <details id="command-catalog"><summary id="catalog-summary">Command catalog and research</summary>
-          <p class="field-note">Operator tools have a useful WebAdmin purpose supported by evidence. Execution, meaning, tested conditions and effects are assessed separately. A returned value does not prove useful meaning, effective control or perk eligibility. Broader research stays available without becoming a suggested command.</p>
-          <div class="field-grid"><label>Search commands, classes and explanations<input id="catalog-search" type="search"></label><label>WebAdmin use<select id="catalog-scope"><option value="operator">Operator tools</option><option value="control">Controls</option><option value="readout">Useful readouts</option><option value="candidate">Research candidates</option><option value="excluded">Excluded / outside scope</option><option value="all">All research</option></select></label><label>Execution evidence<select id="catalog-execution"><option value="all">Any execution evidence</option><option value="response">Live response received</option><option value="lifecycle">Write and readback tested</option><option value="source">Script / handler inspected</option><option value="parser">Native parser inspected</option><option value="unconfirmed">No response confirmed</option><option value="unavailable">Unavailable</option></select></label><label>Meaning evidence<select id="catalog-meaning"><option value="all">Any meaning evidence</option><option value="unknown">Not validated</option><option value="source">Implementation supported</option><option value="observed">Effect observed</option></select></label></div>
-          <p id="catalog-count" role="status">Loading embedded catalog...</p>
-          <div class="table-scroll"><table class="data-table"><thead><tr><th>Command / context</th><th>WebAdmin use</th><th>Evidence and limits</th><th>Action</th></tr></thead><tbody id="catalog-results"></tbody></table></div>
-          <button id="catalog-more" type="button" class="secondary" title="Show the next 20 matching reference entries; sends no server request.">Show more entries</button>
-          <details id="research-query"><summary>Research query builder</summary><p class="field-note">Experimental inspection, separate from operator suggestions. GET reads a class default; GETALL enumerates objects and may include defaults. Source-listed classes may not be loaded. A syntactically valid read may still be unhelpful, expensive or expose sensitive values. No property values are saved by this builder.</p>
-          <div class="field-grid"><label>Read type<select id="query-kind"><option value="getall">GETALL - objects and defaults</option><option value="get">GET - class default</option></select></label><label>Package.Class<input id="query-class" list="query-classes" placeholder="KFMod.KFGameType"></label><label>Property<input id="query-property" list="query-properties" placeholder="GameDifficulty"></label></div>
-          <datalist id="query-classes"></datalist><datalist id="query-properties"></datalist><button id="build-query" type="button" class="secondary" title="Build a GET or GETALL command and copy it to the input. Review it before sending.">Insert read query</button>
-          </details>
-        </details>
-        <div id="command-library" hidden><label for="command-preset">Command reference</label><select id="command-preset"><option value="">Choose a command to insert...</option></select><p id="command-help" class="field-note">Type to filter suggestions. Arrow keys select, Tab inserts, Escape closes. Selection never executes a command.</p></div>
+        <div id="command-library" hidden>
+          <div class="command-toolbar"><label>Command category<select id="command-category"><option value="administration">Server administration</option><option value="compatible">Whitelist-compatible</option><option value="experimental">Experimental</option></select></label><label>Find a command<input id="command-search" type="search" placeholder="Try players, pause or tick rate" autocomplete="off" aria-controls="command-preset"></label></div>
+          <p id="experimental-warning" class="console-warning" role="note" hidden><strong>Experimental:</strong> Commands in this section may graylist the current session or restrict server progression until the server process restarts. A map change may not clear the restriction. Commands may also change gameplay, configuration or server performance.</p>
+          <div class="command-workspace">
+          <div id="command-picker">
+            <select id="command-preset" size="6" aria-label="Matching commands" aria-describedby="command-help"></select>
+            <div class="command-actions"><button id="command-insert" type="button" class="secondary" disabled>Insert command</button><span id="command-count" class="field-note" role="status"></span></div>
+          </div>
+          <div id="command-detail" hidden>
+            <strong id="command-title"></strong>
+            <p id="command-summary" class="field-note"></p>
+            <code id="command-syntax"></code>
+            <details id="command-notes"><summary>Technical notes</summary><p id="command-notes-text" class="field-note"></p></details>
+          </div>
+          </div>
+          <p id="command-help" class="field-note">Select a command to see its syntax and notes. Selection does not insert or run it. Insert copies it; Send runs it. Tab completes typed commands.</p>
+        </div>
         <p class="field-note">Chat, commands and console output are never saved in browser history by ModernAdmin.</p>
       </section>
       <section id="history-section" class="panel" hidden>

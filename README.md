@@ -10,17 +10,32 @@ No additional web service, game package, mutator, or client download is required
 
 - **Live session:** stage game type, map and optional seasonal zeds, then load once with a single
   confirmation. Overview, player moderation, bot quantity/rosters and clearly labeled mutator groups.
-- **Configuration:** labeled section tabs, map rotations with locally queued group drag/keyboard edits and
+- **Configuration:** browser-saved section folders, aliases, ordering and collapse preferences, with
+  drag-and-drop or keyboard/touch controls and layout import/export/reset. No per-mod mappings required.
+  Map rotations with locally queued group drag/keyboard edits and
   explicit Apply & save / Apply & use controls, every settings category exposed by the server, IP/ID access
   policies, voting configurations and level restarts.
 - **Administration:** accounts, groups, memberships and privileges when the server exposes
   stock advanced administration. ModernAdmin does not change the access-control mode.
 - **Console and chat:** saved output filters (all, hide WebAdmin replies, replies only), announcements,
   remembered chat/command selection, optional readable output, and keyword suggestions available
-  immediately on a fresh load. Operator suggestions focus on useful WebAdmin readouts and tested controls.
-  82 operator commands include 21 configuration settings checked across map travel and restart.
-  A separate 1,378-entry research catalog records execution, meaning, tested conditions and effects;
-  a successful response alone does not turn a research command into an operator tool.
+  immediately on a fresh load. A compact searchable picker and autocomplete use short, readable labels. Select an entry to see
+  its syntax and a short explanation; longer technical notes stay collapsed. Three categories filter both:
+  **Server administration** is a 27-command shortlist for everyday announcements, pause, tick rate,
+  player capacity, match state and player readouts. It is the default for new browser profiles.
+  **Whitelist-compatible** retains all 202 useful reads and reviewed controls; **Experimental** contains
+  259 headless controls and diagnostics, including configuration setters, bot/zed controls, recording and profiling.
+  Experimental displays a persistent warning about session/process progression restrictions. Selecting a
+  command previews it; **Insert command** fills the input; **Send executes it without a confirmation dialog**. The category is
+  remembered per address, but command text is not stored. Categories organize suggestions, not server
+  permissions or validation of manually typed commands.
+  Readable output adds units and names for known voting thresholds, timers, Zed Time, player state
+  and match results while preserving Raw output. [Examples and interpretation limits](docs/COMMANDS.md#readable-output-and-remembered-choices).
+  All 461 unique suggestions have specific help; Technical notes explain output interpretation and
+  deliberate raw-output limits. [Complete presentation coverage](docs/COMMAND-PRESENTATION.md).
+  The catalog and research query builder are not shipped in the WebAdmin UI. Research remains in the
+  repository: [decisions for all 1,378 records](docs/COMMAND-DECISIONS.md) and
+  [audit and exclusion proofs](docs/COMMAND-AUDIT.md).
 - **Match diagnostics:** on-demand stock read queries for wave state, trader countdown, zed counters,
   difficulty, elapsed time and effective tick rate. No gameplay changes or custom packages.
 - **Seasonal zeds:** select regular, Summer, Halloween or Christmas appearances for the next map;
@@ -50,11 +65,43 @@ No additional web service, game package, mutator, or client download is required
 [Map rotation](docs/screenshots/rotation.png) - [Green theme](docs/screenshots/green.png) -
 [Blue theme](docs/screenshots/blue.png)
 
+[Organized configuration](docs/screenshots/section-organization-1440.png) -
+[Organize mode](docs/screenshots/section-organization-edit.png) -
+[Mobile folders](docs/screenshots/section-organization-390.png)
+
 [Player controls](docs/screenshots/players.png) - [Readable console](docs/screenshots/console-readable.png) -
-[Command research catalog](docs/screenshots/command-catalog.png)
+[Experimental console](docs/screenshots/console-experimental.png) - [Command picker](docs/screenshots/command-picker.png) -
+[Output interpretation notes](docs/screenshots/command-output-notes.png)
 
 All examples use **synthetic data**, rendered by the included demo. No private-server screenshots,
 credentials or real player records are included.
+
+### Organizing configuration sections
+
+In **Configuration & maps**, choose **Organize sections**. Create folders, then
+drag section handles into a folder or before another section. Folder selectors
+and Up/Down buttons provide keyboard and touch alternatives. Give sections optional
+display names, reorder or rename folders, and choose **Done organizing** when finished.
+Folders remember whether they are expanded. Removing a folder returns its sections
+to Ungrouped; resetting restores the server's labels and order.
+
+Organization changes navigation only. Each section keeps its original form, Save
+button, permissions and request parameters. Legacy WebAdmin and other users are
+unaffected. New sections appear ungrouped; temporarily unavailable sections retain
+their organization for when they return. No heading-name conventions or plugin
+layout manifests are required.
+
+Layouts are saved per browser origin (scheme, host and port), WebAdmin path and
+game type. A different SSH tunnel port or browser profile has separate storage;
+reusing an address for another server reuses that address's layout. Use **Export
+layout** and **Import layout** to move layouts between browsers or addresses.
+Exports contain section identities, aliases and folders, never configuration
+values or credentials. Imports replace organization after confirmation and cannot
+add server links or grant access to unavailable sections. Up to 50 folders and
+500 remembered sections are supported; import files are limited to 256 KiB.
+
+If browser storage is blocked or full, organization continues within the tab and
+a message recommends exporting it. Clearing site data removes saved layouts.
 
 ## Install
 

@@ -129,13 +129,50 @@ test('corrupt saved layouts recover, and separate browser origins do not share o
   await page.goto('http://127.0.0.1:8765/ServerAdmin/');await open(page);await expect(box(page,'This address')).toBeVisible();
 });
 
+test('organizer textboxes align with adjacent controls across desktop and narrow layouts',async({page,request})=>{
+  const model=await fixture(page,request);
+  model.labels.push('LongSectionName'.repeat(8));await open(page);await edit(page);
+  await folder(page,'Short');await folder(page,'LongFolderName'.repeat(5));
+  await assign(page,'Example - Blast','Short');await assign(page,'Example - Zeds','LongFolderName'.repeat(5));
+  const rect=element=>{const r=element.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+  const near=(a,b)=>expect(Math.abs(a-b)).toBeLessThanOrEqual(1);
+  const toolbar=await page.locator('.organization-tools').evaluate(node=>{
+    const box=element=>{const r=element.getBoundingClientRect();return {bottom:r.bottom,height:r.height};};
+    return [box(node.querySelector('input[type=text]')),...[...node.querySelectorAll('button')].map(box)];
+  });
+  for(const button of toolbar.slice(1)){near(button.bottom,toolbar[0].bottom);near(button.height,toolbar[0].height);}
+  for(const width of [1440,1280,1024,1001,1000,900,650,390,320]){
+    await page.setViewportSize({width,height:1150});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    const folders=await page.locator('.organization-folder-tools input').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,width:r.width};}));
+    near(folders[0].x,folders[1].x);near(folders[0].width,folders[1].width);
+    const rows=page.locator('.organized-section');
+    let first;
+    for(let i=0;i<await rows.count();i++){
+      const row=rows.nth(i),input=await row.locator('input[type=text]').evaluate(rect),select=await row.locator('select').evaluate(rect);
+      near(input.bottom,select.bottom);near(input.height,select.height);
+      if(first){near(input.x,first.input.x);near(input.width,first.input.width);near(select.x,first.select.x);near(select.width,first.select.width);}
+      else first={input,select};
+      expect(input.width).toBeGreaterThan(50);expect(select.width).toBeGreaterThan(50);
+      expect(input.right).toBeLessThanOrEqual(select.x);expect(select.right).toBeLessThanOrEqual(width);
+      if(width>1000){
+        const controls=await row.locator(':scope > button, :scope > a').evaluateAll(nodes=>nodes.map(n=>({
+          text:n.textContent,bottom:n.getBoundingClientRect().bottom
+        })));
+        for(const control of controls)expect(Math.abs(control.bottom-input.bottom),JSON.stringify({width,control,input})).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+  expect(model.writes).toEqual([]);expect((await(await request.get('/__state')).json()).writes).toEqual([]);
+});
+
 test('responsive organization remains usable and produces synthetic screenshots',async({page,request})=>{
   await fixture(page,request);await edit(page);await folder(page,'Explosions');await folder(page,'Zed progression');
   for(const label of ['Example - Blast','Example - Zeds','Example - Players'])await assign(page,label,'Explosions');
   await assign(page,'Chain - Waves','Zed progression');await alias(page,'Example - Blast','Blast');await alias(page,'Example - Zeds','Zeds');await alias(page,'Example - Players','Players');
   for(const width of [1440,900,390]){
     await page.setViewportSize({width,height:1150});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    if(process.env.UPDATE_SCREENSHOTS==='1' && width===1440)await page.screenshot({path:'docs/screenshots/section-organization-edit.png',fullPage:true});
+    if(process.env.UPDATE_SCREENSHOTS==='1' && width!==900)await page.screenshot({path:`docs/screenshots/section-organization-edit${width===1440?'':'-'+width}.png`,fullPage:true});
   }
   await page.getByRole('button',{name:'Done organizing',exact:true}).click();
   for(const width of [1440,390]){

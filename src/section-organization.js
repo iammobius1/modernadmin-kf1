@@ -82,10 +82,10 @@
     function button(label, hint, fn) {
       const b = el("button", label, "secondary"); b.type = "button"; b.title = hint; b.addEventListener("click", fn); return b;
     }
-    function input(label, value, limit, fn) {
+    function input(label, value, limit, fn, caption = label) {
       const wrap = el("label", "", "organization-input"), control = el("input");
       control.type = "text"; control.value = value; control.maxLength = limit; control.setAttribute("aria-label", label);
-      control.addEventListener("change", () => fn(control.value.trim(), control)); wrap.append(el("span", label), control); return wrap;
+      control.addEventListener("change", () => fn(control.value.trim(), control)); wrap.append(el("span", caption), control); return wrap;
     }
     function focusButton(label) { [...root.querySelectorAll("button")].find(b => b.textContent === label)?.focus(); }
     function move(id, folder, before = null) {
@@ -121,13 +121,16 @@
       handle.addEventListener("dragstart", e => { drag = entry.id; e.dataTransfer.setData("text/plain", entry.id); e.dataTransfer.effectAllowed = "move"; });
       handle.addEventListener("dragend", () => { drag = null; root.querySelectorAll(".organization-drop").forEach(n => n.classList.remove("organization-drop")); });
       row.prepend(handle); dropZone(row, entry.folder, entry.id);
-      row.append(input("Display name for " + item.label, entry.alias, 120, (value) => {
+      const fields = el("div", "", "organization-fields");
+      fields.append(input("Display name for " + item.label, entry.alias, 120, (value) => {
         entry.alias = value; item.link.textContent = value || item.label;
         item.link.removeAttribute("title"); item.link.removeAttribute("aria-description"); persist();
-      }));
+      }, "Display name"));
       const select = el("select"); select.setAttribute("aria-label", "Folder for " + item.label); select.title = "Move this section into a folder. Changes browser navigation only.";
       for (const f of [{ id: "", name: "Ungrouped" }, ...layout.folders]) { const o = el("option", f.name); o.value = f.id; select.append(o); }
-      select.value = entry.folder; select.addEventListener("change", () => move(entry.id, select.value)); row.append(select);
+      select.value = entry.folder; select.addEventListener("change", () => move(entry.id, select.value));
+      const folderField = el("label", "", "organization-input"); folderField.append(el("span", "Folder"), select);
+      fields.append(folderField); row.append(fields);
       for (const delta of [-1, 1]) {
         const index = siblings.indexOf(entry), next = siblings[index + delta];
         const b = button(delta < 0 ? "Up" : "Down", "Move " + item.label + (delta < 0 ? " earlier" : " later") + " in this folder.", () => {
@@ -190,7 +193,7 @@
             tools.append(input("Folder name: " + folder.name, folder.name, 80, (value, control) => {
               if (!value) { control.value = folder.name; feedback("Folder names cannot be blank."); return; }
               folder.name = value; persist(); render();
-            }));
+            }, "Folder name"));
             const index = layout.folders.indexOf(folder);
             for (const delta of [-1, 1]) {
               const b = button(delta < 0 ? "Move folder up" : "Move folder down", "Change folder order in this browser.", () => {

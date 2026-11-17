@@ -2,6 +2,9 @@
 
 ## 0.8.0-dev - unreleased
 
+- Align the grouping editor's textboxes, dropdowns and buttons. Keep display-name
+  and folder fields together on narrow screens; add mobile editor screenshots.
+
 - Added optional configuration-navigation folders, section aliases, ordering,
   collapse memory, drag handles, keyboard/touch alternatives, and JSON import/export/reset.
 - Stored per browser origin, WebAdmin path and game type. Unknown sections remain

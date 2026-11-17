@@ -1,5 +1,20 @@
 # Compatibility and acceptance
 
+## Grouping editor alignment (2026-11-16)
+
+Removed inherited label/link margins, aligned control baselines and heights, and
+paired the display-name/folder fields on narrow screens. Short visible captions
+retain the original full accessible names. Storage, navigation and form payloads
+are unchanged.
+
+The regression check reproduced the original 15.5px offset, then passed in
+Chromium and Firefox at nine widths from 320px to 1440px, including long names.
+Existing organizer and settings-layout cases passed in both engines. The
+synthetic screenshot run passed 14 Chromium cases and refreshed all examples,
+including the new mobile editor view. The full pre-deployment run also passed
+unit checks and 272 browser cases; two screenshot-only cases were skipped.
+These checks used synthetic data.
+
 ## Browser-saved section organization (2026-11-15)
 
 The configuration menu can be organized into local folders with aliases, ordering

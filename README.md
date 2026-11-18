@@ -18,6 +18,13 @@ The server needs working stock WebAdmin and its other stock templates. Node.js i
 | --- | --- |
 | ![Configuration folder editor](docs/screenshots/section-organization-edit.png) | ![Searchable command picker](docs/screenshots/command-picker.png) |
 
-Enable background refresh to update live values between edits. Match and player history records what the open browser observes. History, folders and themes are stored in that browser. Optional KF logo and character artwork comes from your game installation. [User guide](docs/USAGE.md) · [Screenshot gallery](docs/SCREENSHOTS.md) · [Artwork paths](docs/ARTWORK.md)
+| Task | How it works |
+| --- | --- |
+| Prepare a map rotation | Shift-click a range of maps and drag them into order. **Apply & save** writes the rotation. **Apply & use** also selects it for future map cycling. The current match continues. [Rotation guide](docs/ROTATIONS.md) |
+| Organize mutator settings | Under **Configuration & maps → Organize sections**, group sections into folders or rename them for easier navigation. Export the layout to reuse it in another browser. [User guide](docs/USAGE.md) |
+| Send a console command | Pick a command to inspect its syntax. **Insert command** puts it in the input for editing. **Send** executes it. Switch between raw output and readable explanations. [Command help](docs/COMMANDS.md) |
+| Follow a match | Enable background refresh while the page is open. Local history records the player and match samples that browser actually observed. [History and export](docs/HISTORY.md) |
+
+The screenshots use sample data. The optional in-game logo and character artwork come from your own installation. [Screenshot gallery](docs/SCREENSHOTS.md) · [Artwork paths](docs/ARTWORK.md)
 
 [Contributing](CONTRIBUTING.md) · [Browser compatibility](docs/COMPATIBILITY.md) · [GPL-3.0-only](LICENSE)

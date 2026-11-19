@@ -24,7 +24,7 @@
   text, including checkbox fields and stock nonbreaking-space encoding.
 
 - Validated 21 config/globalconfig properties with immediate readback, normal map travel and process
-  restart, restoring original INI files and map after private-server trials.
+  restart, restoring original INI files and map after dedicated-server trials.
 - Confirmed Summer/Halloween collections, stock chat, pause/unpause and the WebAdmin pause-gate bypass.
 - Expanded operator suggestions from 15 to 82; retained 1,378 catalog records with explicit lifecycle
   limits, URL precedence, default/live distinctions and absent voting-handler observations.

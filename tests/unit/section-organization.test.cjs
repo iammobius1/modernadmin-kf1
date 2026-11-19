@@ -2,11 +2,11 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {empty,validate,identity,reconcile}=require('../../src/section-organization.js');
 test('section identities preserve exact Filter and game type without saving incidental secrets',()=>{
-  const base='http://localhost:18083/ServerAdmin/';
+  const base='http://localhost:8080/ServerAdmin/';
   const a=identity('#defaultsframe?Filter=Blast%20%26%20damage&GameType=Example.Game&Page=defaults_rules&Password=secret',base);
   assert.deepEqual(JSON.parse(a),['defaultsframe','defaults_rules','Example.Game','Blast & damage']);
   assert.equal(a,identity('#defaultsframe?Page=defaults_rules&GameType=Example.Game&Filter=Blast+%26+damage',base));
-  for(const bad of ['https://other.test/ServerAdmin/defaults_rules','../defaults_rules','http://user:pass@localhost:18083/ServerAdmin/defaults_rules'])assert.throws(()=>identity(bad,base));
+  for(const bad of ['https://other.test/ServerAdmin/defaults_rules','../defaults_rules','http://user:pass@localhost:8080/ServerAdmin/defaults_rules'])assert.throws(()=>identity(bad,base));
 });
 test('reconciliation retains missing sections and puts newly discovered sections in Ungrouped',()=>{
   const saved={...empty(),folders:[{id:'f-1',name:'My plugin',collapsed:true}],sections:[{id:'missing',alias:'Custom name',folder:'f-1'}]};

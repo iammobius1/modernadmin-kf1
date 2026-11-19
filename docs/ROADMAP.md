@@ -9,7 +9,7 @@
 - Compact labeled panels, one session-load action, command completion and contrast-checked themes.
 - Node-only tooling, standard-install documentation and optional offline-overlay support.
 - Firefox/Chromium fixtures, installer safety tests, synthetic GitHub screenshots.
-- Private live deployment and reversible Christmas/regular map-change validation.
+- Verified Christmas and regular collections across normal map changes.
 
 ## Further acceptance
 

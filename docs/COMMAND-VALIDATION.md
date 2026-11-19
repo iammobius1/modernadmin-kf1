@@ -11,7 +11,7 @@ not perk or achievement progression. No sentinel-triggering runtime test was
 performed for this correction. Stock form handlers and raw console SET must be
 assessed by their actual implementation rather than grouped by setting name.
 
-Recorded 2026-11-11 against an authorized, empty Linux KF1 1.0.6.5 private server.
+Recorded 2026-11-11 against an authorized, empty Linux KF1 1.0.6.5 test server.
 This extends the earlier 724 read probes with configuration writes, map travel,
 process restarts, seasonal changes and route-specific command probes. It does not
 claim that every engine token is an effective WebAdmin command.
